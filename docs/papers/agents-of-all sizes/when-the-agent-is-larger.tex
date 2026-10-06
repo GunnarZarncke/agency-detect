@@ -1,0 +1,987 @@
+% Facing-page manuscript.
+% Even pages (left): plain language. Odd pages (right): the same ideas in symbols.
+% The title is an odd page, so the first prose page is a left page.
+% Compile twice: pdflatex when-the-agent-is-larger.tex
+% The PDF asks viewers for TwoPageRight, so odd pages sit on the right.
+\documentclass[11pt,twoside,openany]{book}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[
+  a4paper,
+  twoside,
+  inner=23mm,
+  outer=20mm,
+  top=22mm,
+  bottom=20mm,
+  headheight=16pt,
+  headsep=8pt,
+  footskip=12mm
+]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\hypersetup{
+  pdftitle={When the Agent Is Larger Than the Act},
+  pdfauthor={Gunnar Zarncke},
+  pdfpagelayout=TwoPageRight,
+  pdfdisplaydoctitle=true
+}
+
+\definecolor{proseaccent}{RGB}{128,52,36}
+\definecolor{formalaccent}{RGB}{24,68,112}
+\colorlet{accent}{proseaccent}
+
+\DeclareMathOperator*{\argmax}{arg\,max}
+\newcommand{\EU}{\operatorname{EU}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\act}{\mathrm{act}}
+\newcommand{\pol}{\mathrm{pol}}
+\newcommand{\doop}{\operatorname{do}}
+
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+% Tighter theorem spacing, so a formal page can breathe without overflowing.
+\makeatletter
+\def\thm@space@setup{%
+  \thm@preskip=0.55em plus 0.15em minus 0.1em
+  \thm@postskip=0.45em plus 0.1em minus 0.1em
+}
+\makeatother
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE]{\footnotesize\sffamily\color{proseaccent}plain words}
+\fancyhead[CE]{\footnotesize\itshape\color{proseaccent}\spreadtitle}
+\fancyhead[CO]{\footnotesize\itshape\color{formalaccent}\spreadtitle}
+\fancyhead[RO]{\footnotesize\sffamily\color{formalaccent}in symbols}
+\fancyfoot[LE,RO]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\newcommand{\spreadtitle}{}
+\newcommand{\Spread}[1]{\gdef\spreadtitle{#1}}
+
+\newcommand{\pagetitle}{%
+  {\sffamily\bfseries\fontsize{14.5}{17.5}\selectfont\color{accent}\spreadtitle\par}%
+  \vspace{0.28em}%
+  {\color{accent}\hrule height 0.55pt}%
+  \vspace{0.72em}%
+}
+
+\newcommand{\facing}[1]{%
+  \par\vfill
+  {\footnotesize\itshape\color{accent}#1\par}%
+}
+
+% Each side is one normal page. A forced \textheight box is a few points
+% too tall for the page and was ejecting a blank sheet before the text,
+% which threw the left/right pairing off.
+\newenvironment{plainpage}{%
+  \ifodd\value{page}%
+    \thispagestyle{empty}\null\clearpage
+  \fi
+  \thispagestyle{fancy}%
+  \begingroup
+  \colorlet{accent}{proseaccent}%
+  \fontsize{12}{15.4}\selectfont
+  \setlength{\parskip}{0.42em}%
+  \setlength{\parindent}{0pt}%
+  \pagetitle
+}{%
+  \par\clearpage
+  \endgroup
+}
+
+\newenvironment{formalpage}{%
+  \ifodd\value{page}\else
+    \thispagestyle{empty}\null\clearpage
+  \fi
+  \thispagestyle{fancy}%
+  \begingroup
+  \colorlet{accent}{formalaccent}%
+  \fontsize{10.5}{13.2}\selectfont
+  \setlength{\parskip}{0.28em}%
+  \setlength{\parindent}{0pt}%
+  \setlength{\abovedisplayskip}{7pt plus 2pt minus 2pt}%
+  \setlength{\belowdisplayskip}{7pt plus 2pt minus 2pt}%
+  \setlength{\abovedisplayshortskip}{4pt plus 2pt}%
+  \setlength{\belowdisplayshortskip}{5pt plus 2pt}%
+  \setlist[itemize]{nosep,leftmargin=1.15em,topsep=0.3em,itemsep=0.15em}%
+  \pagetitle
+}{%
+  \par\clearpage
+  \endgroup
+}
+
+\newcommand{\ScopesFigure}{%
+  \begin{center}
+  \begin{tikzpicture}[x=1cm,y=1cm,line cap=round]
+    % Each label sits in the top band of its own ring, clear of the ring inside it.
+    \draw[proseaccent!80,line width=0.8pt,rounded corners=2.5pt]
+      (-4.7,-2.55) rectangle (4.7,2.55);
+    \node[anchor=north west,font=\footnotesize\sffamily,text=proseaccent]
+      at (-4.52,2.40) {what a predictor can model};
+    \draw[line width=0.6pt,rounded corners=2.5pt]
+      (-3.75,-1.85) rectangle (3.75,1.72);
+    \node[anchor=north west,font=\footnotesize\sffamily]
+      at (-3.58,1.58) {the rule you follow};
+    \draw[line width=0.6pt,rounded corners=2.5pt]
+      (-2.75,-1.15) rectangle (2.75,0.92);
+    \node[anchor=north west,font=\footnotesize\sffamily]
+      at (-2.58,0.78) {you, over time};
+    \draw[fill=black!6,line width=0.6pt,rounded corners=2pt]
+      (-1.25,-0.48) rectangle (1.25,0.18);
+    \node[font=\footnotesize\sffamily] at (0,-0.15) {this step};
+  \end{tikzpicture}
+  \end{center}
+  \vspace{-0.55em}
+  {\footnotesize\itshape\color{proseaccent!85!black}
+  Four sizes of ``you.'' Blackmail adds a fifth: the role other people select you into.\par}
+}
+
+\newcommand{\TimelineFigure}{%
+  \begin{center}
+  \begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily]
+    \draw[line width=0.6pt,rounded corners=2pt] (0,0) rectangle (2.55,1.15);
+    \node[align=center] at (1.275,0.58) {the rule};
+    \draw[-{stealth},line width=0.6pt] (2.7,0.58) -- (3.55,0.58);
+    \draw[line width=0.6pt,rounded corners=2pt] (3.7,0) rectangle (7.15,1.15);
+    \node[align=center] at (5.42,0.58) {predictor\\[-1pt]chooses a branch};
+    \draw[-{stealth},line width=0.6pt] (7.3,0.58) -- (8.15,0.58);
+    \draw[proseaccent,line width=0.7pt,rounded corners=2pt] (8.3,0) rectangle (11.15,1.15);
+    \node[align=center,text=proseaccent] at (9.72,0.58) {you act,\\[-1pt]now};
+    \draw[proseaccent,dashed,line width=0.55pt]
+      (9.15,-0.05) .. controls (7.4,-1.35) and (4.2,-1.35) .. (2.15,-0.05);
+    \draw[proseaccent,line width=0.9pt] (5.35,-1.05) -- (6.05,-0.45);
+    \draw[proseaccent,line width=0.9pt] (5.35,-0.45) -- (6.05,-1.05);
+    \node[font=\scriptsize\sffamily,text=proseaccent] at (5.7,-1.55)
+      {this step does not rewrite the prediction};
+  \end{tikzpicture}
+  \end{center}
+  \vspace{-0.55em}
+}
+
+\newcommand{\BoxesFigure}{%
+  \begin{center}
+  \begin{tikzpicture}[font=\footnotesize\sffamily]
+    \draw[proseaccent,line width=0.75pt,rounded corners=2pt] (0,0) rectangle (3.5,1.45);
+    \node[align=center,text=proseaccent] at (1.75,0.72) {left box\\[1pt]a live bomb};
+    \draw[line width=0.6pt,rounded corners=2pt] (4.6,0) rectangle (8.5,1.45);
+    \node[align=center] at (6.55,0.72) {right box\\[1pt]a fee, and you live};
+  \end{tikzpicture}
+  \end{center}
+  \vspace{-0.7em}
+  {\footnotesize\itshape\color{proseaccent!85!black}
+  Nobody predicted you. The right box is the whole answer.\par}
+}
+
+\newcommand{\RideFigure}{%
+  \begin{center}
+  \begin{tikzpicture}[font=\footnotesize\sffamily]
+    \draw[line width=0.6pt,rounded corners=2pt] (0,0) rectangle (2.35,1.15);
+    \node at (1.175,0.58) {desert};
+    \draw[-{stealth},line width=0.6pt] (2.5,0.58) -- (3.25,0.58);
+    \draw[line width=0.6pt,rounded corners=2pt] (3.4,0) rectangle (6.35,1.15);
+    \node[align=center] at (4.875,0.58) {the driver\\[-1pt]chooses};
+    \draw[-{stealth},line width=0.6pt] (6.5,0.58) -- (7.25,0.58);
+    \draw[proseaccent,line width=0.7pt,rounded corners=2pt] (7.4,0) rectangle (10.55,1.15);
+    \node[align=center,text=proseaccent] at (8.975,0.58) {town, already\\[-1pt]rescued};
+  \end{tikzpicture}
+  \end{center}
+  \vspace{-0.55em}
+  {\footnotesize\itshape\color{proseaccent!85!black}
+  The driver moves first. Once you are in town, paying cannot hire the ride again.\par}
+}
+
+\newcommand{\CouplingFigure}{%
+  \begin{center}
+  \begin{tikzpicture}[x=1cm,y=1cm,font=\scriptsize\sffamily,every node/.style={align=center}]
+    % linked
+    \begin{scope}
+      \node[font=\footnotesize\sffamily\bfseries,anchor=west] at (0,1.55) {linked};
+      \draw[rounded corners=2pt,line width=0.55pt] (0,0) rectangle (1.7,0.85);
+      \node at (0.85,0.42) {rule};
+      \draw[-{stealth},line width=0.55pt] (1.85,0.42) -- (2.45,0.42);
+      \draw[rounded corners=2pt,line width=0.55pt] (2.55,0) rectangle (4.7,0.85);
+      \node at (3.62,0.42) {selector};
+      \draw[-{stealth},line width=0.55pt] (4.85,0.42) -- (5.45,0.42);
+      \draw[rounded corners=2pt,line width=0.55pt] (5.55,0) rectangle (7.15,0.85);
+      \node at (6.35,0.42) {branch};
+    \end{scope}
+    % inert
+    \begin{scope}[xshift=8.15cm]
+      \node[font=\footnotesize\sffamily\bfseries,anchor=west,text=proseaccent] at (0,1.55) {not linked};
+      \draw[rounded corners=2pt,line width=0.55pt] (0,0) rectangle (1.7,0.85);
+      \node at (0.85,0.42) {rule};
+      \draw[proseaccent,line width=0.7pt] (2.15,0.15) -- (2.85,0.7);
+      \draw[proseaccent,line width=0.7pt] (2.15,0.7) -- (2.85,0.15);
+      \draw[rounded corners=2pt,line width=0.55pt] (3.15,-0.08) rectangle (5.15,0.95);
+      \node at (4.15,0.42) {branch\\[-1pt]already fixed};
+    \end{scope}
+  \end{tikzpicture}
+  \end{center}
+  \vspace{-0.7em}
+  {\footnotesize\itshape\color{proseaccent!85!black}
+  A larger ``you'' can justify a local loss only along a real arrow.\par}
+}
+
+\begin{document}
+\thispagestyle{empty}
+\vspace*{1.6cm}
+{\sffamily\color{formalaccent} A facing-page manuscript\par}
+\vspace{1.35cm}
+{\sffamily\bfseries\fontsize{26}{31}\selectfont
+When the Agent\\[0.12em]
+Is Larger\\[0.12em]
+Than the Act\par}
+\vspace{0.9cm}
+{\LARGE Scope conflicts in Newcomb-like\\[0.15em] decision problems\par}
+\vspace{1.15cm}
+\begin{minipage}{0.92\textwidth}
+Left-hand pages are written in plain language, for a careful high-school reader.
+Right-hand pages say the same thing in definitions and short theorems.
+Neither page is the ``real'' one. Read them as a pair.
+\end{minipage}
+
+\vspace{0.9cm}
+{\color{proseaccent}\hrule height 0.6pt}
+\vspace{0.7em}
+\begin{minipage}{0.92\textwidth}
+On a screen, view two pages at once, with odd pages on the right
+(this file asks the viewer for that layout).
+The title sits alone. Every idea after it occupies one spread:
+plain words on the left, symbols on the right.
+\end{minipage}
+\vfill
+Gunnar Zarncke\\
+October 2026
+\vspace*{0.4cm}
+\clearpage
+
+% ---------------------------------------------------------------------
+\Spread{How to read this}
+\begin{plainpage}
+This manuscript talks in two dialects, on facing pages.
+
+The left page tells the idea in ordinary sentences. No course is assumed. If a word is unusual, the sentence that needs it says what it means. Start here.
+
+The right page does not add a second story. It writes the same claim so that a careful reader can check it: objects, definitions, and a few theorems whose proofs are arithmetic. If the symbols feel heavy, stay on the left. The argument is complete there. The right page is the part that cannot quietly change the subject.
+
+One promise, made here so it does not have to be smuggled in later. These theorems do not crown a famous theory of rational choice. They do not prove that you ought to be ``causal,'' or ``evidential,'' or ``functional.'' They prove something smaller. Two honest scores of a decision can disagree, because they are scoring different objects. The stories are about why people so often fail to say which object they mean.
+
+Here is the whole pattern, in a case with no trick in it. You may drink coffee or tea, and you like coffee more. Nobody has predicted you, hired you, or threatened you. The left-page answer is: drink coffee. The right page writes the same fact as a one-line calculation. Every later spread adds a second score, or a second size of agent. That is the only new machinery.
+
+The road is six situations, not six theories. A bomb that is simply in the room. A bomb placed there because someone predicted your rule. A driver who will rescue you only if you will later pay. A threat that gets worse if you are the kind of person who pays. A flight from an appointment that has already followed the flight. And a harmless craving that merely announces an illness it does not cause. In each one, ask which object is being scored before you decide the act was brave, or mad, or obvious.
+
+\facing{Facing page: the symbols, and the coffee calculation.}
+\end{plainpage}
+\begin{formalpage}
+\begin{definition}[Vocabulary]
+\label{def:vocab}
+Throughout, \(W\) is a finite set of possible worlds and \(U \colon W \to \mathbb{R}\) is a utility function. A \emph{scope} \(\sigma\) names the object being scored. \(X_{\sigma}\) is the set of options at that scope. A \emph{kernel}
+\[
+  K_{\sigma} \colon X_{\sigma} \to \Delta(W)
+\]
+assigns each option a probability distribution over worlds. Scope-indexed expected utility and the induced choice are
+\begin{align}
+  \EU_{\sigma}(x)
+  &=
+  \sum_{w \in W} K_{\sigma}(x)(w)\, U(w),
+  \label{eq:eu}\\
+  x^{\ast}_{\sigma}
+  &\in
+  \argmax_{x \in X_{\sigma}} \EU_{\sigma}(x).
+  \label{eq:choice}
+\end{align}
+\end{definition}
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Symbol & Plain reading \\
+\midrule
+\(W,\; U\) & outcomes, and how good each one is \\
+\(\sigma,\; X_{\sigma}\) & which object is scored, and its options \\
+\(K_{\sigma}\) & how an option makes worlds likely \\
+\(\EU_{\sigma}\) & average goodness of an option at that scope \\
+\(A,\; \Pi\) & present acts, and rules (policies) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{remark}[Coffee, one scope]
+\label{rem:coffee}
+Let \(\sigma = \act\), \(X_{\act} = \{\mathrm{coffee},\mathrm{tea}\}\), and let the kernel be a point mass on the matching world, with \(U(\mathrm{coffee}) = 2\) and \(U(\mathrm{tea}) = 1\). Then \eqref{eq:eu} is a one-term sum:
+\[
+  \EU_{\act}(\mathrm{coffee}) = 2
+  > 1 = \EU_{\act}(\mathrm{tea}).
+\]
+By \eqref{eq:choice} the unique choice is coffee.
+No second scope is defined, so there is nothing for this choice to disagree with. Nothing later in the manuscript retracts the calculation. Later models \emph{add} a scope.
+\end{remark}
+
+\facing{The general problem, with several scopes, is Definition~\ref{def:problem} on the next right-hand page.}
+\end{formalpage}
+
+% ---------------------------------------------------------------------
+\Spread{The word ``you''}
+\begin{plainpage}
+Someone describes a strange puzzle and asks whether you should take a bomb. The hard word is not ``should.'' The hard word is ``you.''
+
+There is the person in the doorway, with one body and one next step. There is the person a predictor studied earlier. There is the rule that every copy of that person would follow. There is the reputation other people would infer. There is the procedure a predictor claims to have simulated. These are not always the same object. Arguments that sound like arguments about courage, or about logic, are often arguments about size. How large is the thing whose success we are measuring?
+
+If the thing is the person in the doorway, and the bomb is already there, walking in is death, and death is worse. If the thing is the rule the predictor was looking at, a rule that walks in may be the reason the room is usually empty. Both sentences use the word ``you.'' They are not about the same you.
+
+The picture below is the whole essay in one drawing. Later pages tell the stories that separate the boxes. The page on the right names the boxes and writes the only rule of choice this manuscript uses: score the options at a named size, by the average goodness of the worlds that size leads to.
+
+\ScopesFigure
+\facing{Facing page: Definition~\ref{def:problem}, the choice rule, and the list of scopes.}
+\end{plainpage}
+\begin{formalpage}
+\begin{definition}[Scoped decision problem]
+\label{def:problem}
+A \emph{scoped decision problem} is a tuple
+\[
+  D
+  =
+  \bigl\langle
+    W,\; U,\; \Sigma,\; (X_{\sigma}, K_{\sigma})_{\sigma \in \Sigma}
+  \bigr\rangle,
+\]
+where \(\Sigma\) is a finite set of scopes and each pair \((X_{\sigma}, K_{\sigma})\) is as in Definition~\ref{def:vocab}. A choice is always relative to a scope: \(x^{\ast}_{\sigma}\) from \eqref{eq:choice}. There is no unscoped expression \(\argmax_{a} U(a)\) in this manuscript.
+\end{definition}
+
+\begin{definition}[Scopes used below]
+\label{def:scopes}
+The scopes that the stories actually separate are:
+\begin{itemize}
+  \item \(\act\), the present act-token (``this step'');
+  \item \(\mathrm{disp}\), a disposition of one person over time;
+  \item \(\pol\), a policy: a rule for a class of situations;
+  \item \(\mathrm{alg}\), an algorithm-class a predictor may treat as one object;
+  \item \(\mathrm{role}\), an institutionally selected role (the person blackmailers, employers, or drivers pick out).
+\end{itemize}
+For \(\sigma = \act\) one writes \(X_{\act} = A\). For \(\sigma = \pol\) one writes \(X_{\pol} = \Pi\).
+\end{definition}
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{8pt}
+\begin{tabular}{@{}ll@{}}
+\toprule
+In the facing picture & Scope \\
+\midrule
+this step & \(\act\) \\
+you, over time & \(\mathrm{disp}\) \\
+the rule you follow & \(\pol\) \\
+what a predictor can model & \(\mathrm{alg}\) \\
+a role others select you into (not drawn) & \(\mathrm{role}\) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{remark}[What the theories are, here]
+\label{rem:theories-are-pairs}
+Causal, evidential, and functional decision theories are not three meanings of the word ``rational.'' In this formalism each is a choice of scope together with a kernel. Changing \(\sigma\), or changing \(K_{\sigma}\) while keeping \(\sigma\), is a different problem. Both changes are legal. Neither is automatic.
+\end{remark}
+
+\facing{Selector-free dominance, the case where the outer boxes do not matter, is Proposition~\ref{prop:local}.}
+\end{formalpage}
+
+% ---------------------------------------------------------------------
+\Spread{When the bomb is just there}
+\begin{plainpage}
+Most choices are small, and the small answer is the right one.
+
+You turn left or right. You press a button. The act makes a result. Nothing important has already copied your character and acted on the copy. The natural unit is the present act: this movement, by this person, now. Coffee and tea were that kind of choice.
+
+Now put a bomb in the room and delete the predictor. Two open boxes sit on a table. The left box contains a live bomb; taking it kills you. The right box is empty of any bomb, and taking it costs a fee of \(100\) in the units of the story. You can see which box is which. Nobody filled them by predicting you. You will not be copied, scored, or selected again.
+
+Then there is nothing to philosophize about. Pay the fee. Taking the bomb is worse, and any theory that says otherwise has left ordinary life behind.
+
+Call the two acts \emph{safe} and \emph{danger}. Safe pays the fee and leaves you alive. Danger takes the bomb. If no fact about the world depends on which kind of person you are, danger loses. The interesting puzzles do not cancel this fact. They add a second score, of a larger object, and then people talk as if the second score had replaced the first.
+
+The page on the right records the fact as a proposition with a one-line proof. It is supposed to look obvious. It is the thing every later inversion has to be compared with.
+
+\BoxesFigure
+\facing{Facing page: Proposition~\ref{prop:local}. One scope, one maximizer, no selector.}
+\end{plainpage}
+\begin{formalpage}
+\begin{definition}[Selector-free bomb]
+\label{def:selector-free}
+Let \(A = \{a_{s}, a_{d}\}\) with \(a_{s} =\) ``take the right box'' and \(a_{d} =\) ``take the left box.'' Let \(W = \{\mathrm{alive},\mathrm{dead}\}\), \(U(\mathrm{alive}) = -100\), and \(U(\mathrm{dead}) = -10^{6}\). The only scope is \(\act\), and the kernel is deterministic:
+\[
+  K_{\act}(a_{s}) = \delta_{\mathrm{alive}},
+  \qquad
+  K_{\act}(a_{d}) = \delta_{\mathrm{dead}}.
+\]
+There is no policy scope and no map from policies to worlds.
+\end{definition}
+
+\begin{proposition}[Local dominance]
+\label{prop:local}
+In Definition~\ref{def:selector-free},
+\[
+  \EU_{\act}(a_{s})
+  >
+  \EU_{\act}(a_{d}),
+\]
+so the unique maximizer at act scope is \(a_{s}\).
+\end{proposition}
+
+\begin{proof}
+\(\EU_{\act}(a_{s}) = -100\) and \(\EU_{\act}(a_{d}) = -10^{6}\).
+\end{proof}
+
+\begin{center}
+\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Act & World it forces & \(U\) \\
+\midrule
+\(a_{s}\), right box & alive & \(-100\) \\
+\(a_{d}\), left box & dead & \(-10^{6}\) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+There is no other scope in Definition~\ref{def:selector-free}, and no probability other than certainty. The table is the proposition.
+
+\begin{remark}
+\label{rem:not-retracted}
+Proposition~\ref{prop:local} is not a warm-up that the paradox overturns. Every Newcomb-like model below still contains an act-scope kernel. Conditional on a branch in which the bomb is already present and the act does not affect the selector, the same inequality returns. What the later models add is a second kernel, \(K_{\pol}\), whose maximizer need not realize \(a_{s}\).
+\end{remark}
+
+\facing{The second score is defined on the next right-hand page. It is not yet shown to disagree.}
+\end{formalpage}
+
+% ---------------------------------------------------------------------
+\Spread{Two questions}
+\begin{plainpage}
+Newcomb-like puzzles are ordinary puzzles with one extra fact. Something has already modeled you, and acted.
+
+A predictor filled a box. A driver decided whether to stop. A blackmailer chose you rather than someone else. An employer read your past. The thing being selected is no longer only your next movement. It may be your policy, the rule you follow in situations of this kind. It may be your disposition, the kind of person you stably are. It may be a procedure that would give the same answer in every copy of the situation.
+
+So the problem grows a second question, and the two questions are not paraphrases of each other.
+
+\begin{quote}
+What should I do now?
+
+\medskip
+What rule should people like me follow, given that others select on the basis of that rule?
+\end{quote}
+
+Those questions can have different answers. That is not a verbal trick, and it is not yet a claim that the larger answer is the one you ought to obey in the doorway. It is a claim that there are two scores, each with its own best option, and that the best rule need not tell the person in the doorway to do the best act.
+
+Once the two questions are written apart, a lot of angry debate becomes a naming problem. Someone changed the size of the agent and kept the word ``you.'' The page on the right gives the change a definition, called a scope disagreement, and refuses to count it as proved until a later page exhibits one.
+
+\facing{Facing page: Definition~\ref{def:disagreement}. The witness is Theorem~\ref{thm:inversion}.}
+\end{plainpage}
+\begin{formalpage}
+\begin{definition}[Policy scope and realization]
+\label{def:policy}
+Let \(\Pi\) be a set of policies and \(B\) a set of branches. A \emph{realization map}
+\[
+  R \colon \Pi \times B \to A
+\]
+says which act a policy performs in a branch. A \emph{selector}
+\[
+  S \colon \Pi \to \Delta(B)
+\]
+says how a policy distributes branches. The policy kernel is the pushforward of \(S\) through \(R\) and the outcome map of the branch. Act-scope expectation may be conditional on an observed branch \(b\):
+\[
+  \EU_{\act}(a \mid b)
+  =
+  U\bigl(w(b,a)\bigr)
+\]
+when the outcome is determined by the branch and the act. Policy-scope expectation averages over the selector:
+\begin{equation}
+  \EU_{\pol}(\pi)
+  =
+  \sum_{b \in B} S(\pi)(b)\, U\bigl(w(b, R(\pi,b))\bigr).
+  \label{eq:policy-eu}
+\end{equation}
+\end{definition}
+
+\begin{definition}[Scope disagreement]
+\label{def:disagreement}
+Fix an observed branch \(b\). Policies \(\pi_{d}, \pi_{s}\) and acts \(a_{d} = R(\pi_{d}, b)\), \(a_{s} = R(\pi_{s}, b)\) \emph{disagree at} \(b\) when
+\begin{align*}
+  \EU_{\act}(a_{s} \mid b)
+  &>
+  \EU_{\act}(a_{d} \mid b)
+  \\
+  \text{and}\qquad
+  \EU_{\pol}(\pi_{d})
+  &>
+  \EU_{\pol}(\pi_{s}).
+\end{align*}
+The policy preferred at policy scope realizes, in the observed branch, the act rejected at act scope.
+\end{definition}
+
+\begin{remark}
+\label{rem:not-yet}
+Definition~\ref{def:disagreement} is a pattern, not an existence proof. A pair of inequalities between different functions can hold together only in a specified model. Theorem~\ref{thm:inversion} supplies one model. Nothing in the definition says that \(\EU_{\pol}\) is the score a person in branch \(b\) ought to obey.
+\end{remark}
+
+\facing{Existence: the Bomb model, Theorem~\ref{thm:inversion}.}
+\end{formalpage}
+
+% ---------------------------------------------------------------------
+\Spread{Taking the bomb}
+\begin{plainpage}
+The bomb puzzle is often told as a story about nerve. An agent, loyal to a theory, walks into death because the theory says so. That telling mixes two views the theory has already pulled apart.
+
+Here is the puzzle in full. You must take one of two open boxes. Taking the left box, if a bomb is in it, kills you. Taking the right box costs a fee of \(100\) and does not. A predictor, now long gone, simulated the rule you run. If the simulation took the left box, the predictor left the left box empty. If the simulation took the right box, the predictor armed a bomb in the left box. The predictor is wrong once in ten million runs. A note in the room says: I predicted you would pay the fee, so the bomb is armed. You can see that it is.
+
+From the doorway, pay the fee. You live. Taking the left box kills you, and your next step does not reach backward and disarm anything.
+
+From the rule's point of view the calculation happened earlier. A rule that takes the left box is a rule the predictor learned to leave alone. Almost every run of that rule finds an empty box, pays nothing, and lives. The run you are in is the rare miss: the unlucky copy that proves the predictor was right to expect the other rule.
+
+The strange advice is what you get when you carry the rule's answer into the doorway, after the branch is fixed, and still call both of them ``you.'' The rule can be a good rule. The step can be a terrible step. Both at once.
+
+\TimelineFigure
+\facing{Facing page: the Bomb model and Theorem~\ref{thm:inversion}. The proof is the arithmetic.}
+\end{plainpage}
+\begin{formalpage}
+\begin{definition}[Bomb model]
+\label{def:bomb}
+Let \(\eps = 10^{-7}\), \(U(\mathrm{free}) = 0\), \(U(\mathrm{fee}) = -100\), and \(U(\mathrm{death}) = -10^{6}\). Branches: \(b_{\mathrm{good}}\) (left box empty), \(b_{\mathrm{bad}}\) (bomb armed). Policies: \(\pi_{L}\) takes the left box in either branch; \(\pi_{R}\) takes the right box in either branch. The selector matches the story:
+\begin{align*}
+  S(\pi_{L})(b_{\mathrm{good}}) &= 1-\eps,
+  &
+  S(\pi_{L})(b_{\mathrm{bad}}) &= \eps,\\
+  S(\pi_{R})(b_{\mathrm{bad}}) &= 1-\eps,
+  &
+  S(\pi_{R})(b_{\mathrm{good}}) &= \eps.
+\end{align*}
+Outcomes: \(\pi_{L}\) in \(b_{\mathrm{good}}\) yields \(\mathrm{free}\); \(\pi_{L}\) in \(b_{\mathrm{bad}}\) yields \(\mathrm{death}\); \(\pi_{R}\) yields \(\mathrm{fee}\) in both branches. The observed branch in the story is \(b_{\mathrm{bad}}\).
+\end{definition}
+
+\begin{theorem}[Local/global inversion]
+\label{thm:inversion}
+In the Bomb model the two scopes disagree at \(b_{\mathrm{bad}}\):
+\begin{align}
+  \EU_{\act}(a_{R} \mid b_{\mathrm{bad}})
+  &>
+  \EU_{\act}(a_{L} \mid b_{\mathrm{bad}}),
+  \label{eq:local-bomb}\\
+  \EU_{\pol}(\pi_{L})
+  &>
+  \EU_{\pol}(\pi_{R}).
+  \label{eq:policy-bomb}
+\end{align}
+\end{theorem}
+
+\begin{proof}
+The act, given the armed bomb, does not affect \(S\). So
+\(\EU_{\act}(a_{R} \mid b_{\mathrm{bad}}) = -100\) and
+\(\EU_{\act}(a_{L} \mid b_{\mathrm{bad}}) = -10^{6}\), which is \eqref{eq:local-bomb}.
+By \eqref{eq:policy-eu},
+\begin{align*}
+  \EU_{\pol}(\pi_{L})
+  &=
+  (1-\eps)\cdot 0 + \eps\cdot(-10^{6})
+  =
+  -0.1,\\
+  \EU_{\pol}(\pi_{R})
+  &=
+  -100,
+\end{align*}
+since \(\pi_{R}\) pays the fee in both branches. Thus \(-0.1 > -100\).
+\end{proof}
+
+\begin{remark}
+\label{rem:skeleton}
+The same skeleton, with the labels changed, is the hitchhiker, a blackmail policy, and any other case in which a policy is scored before the branch is fixed and the act is scored after. The theorem does not say which score to obey in \(b_{\mathrm{bad}}\).
+\end{remark}
+\end{formalpage}
+
+% ---------------------------------------------------------------------
+\Spread{The hitchhiker}
+\begin{plainpage}
+There is a kinder story with the same bones.
+
+You are dying of thirst in the desert. A driver will pick you up only on predicting that you will pay a large fare later, in town, when you are already safe. The driver does pick you up. You arrive. The ride cannot be undone. Paying no longer buys anything. The local score says: keep the money.
+
+But if you were the sort of person who keeps the money, the driver would have predicted that, and you would still be in the desert.
+
+Paying is locally costly and, for the kind of person, life-saving. Most people find this less absurd than the bomb. The local cost is money, not death, and a driver is easier to believe in than a perfect predictor with a bomb. Those are real differences. They are differences in the size of the local loss and in how seriously to take the link between the rule and the rescue. They are not a different pattern.
+
+If you trust the hitchhiker and laugh at the bomb, say which difference you are using. The page on the right writes both stories as the same pair of inequalities. The next spread writes the comparison you still owe: gain against local loss, against the cost of remaining that kind of person, and against the risk that a rigid rule can be used on you.
+
+\RideFigure
+\facing{Facing page: Theorem~\ref{thm:hitch}. Same disagreement, new labels.}
+\end{plainpage}
+\begin{formalpage}
+\begin{definition}[Hitchhiker model]
+\label{def:hitch}
+Branches: \(b_{\mathrm{town}}\) and \(b_{\mathrm{desert}}\). Acts in town: \(\mathrm{pay}\) and \(\mathrm{renege}\), with
+\[
+  U(\mathrm{town},\mathrm{pay}) = 0,
+  \qquad
+  U(\mathrm{town},\mathrm{renege}) = 1000,
+  \qquad
+  U(\mathrm{desert}) = -10^{6}.
+\]
+The payer policy \(\pi_{P}\) realizes \(\mathrm{pay}\) and is rescued with certainty: \(S(\pi_{P}) = \delta_{b_{\mathrm{town}}}\). The renege policy \(\pi_{N}\) realizes \(\mathrm{renege}\) and is left: \(S(\pi_{N}) = \delta_{b_{\mathrm{desert}}}\). (A positive error rate, as in Definition~\ref{def:bomb}, does not change the direction of the inequalities while it remains small.) The observed branch is \(b_{\mathrm{town}}\).
+\end{definition}
+
+\begin{theorem}[Hitchhiker inversion]
+\label{thm:hitch}
+In Definition~\ref{def:hitch} the scopes disagree at \(b_{\mathrm{town}}\):
+\begin{align*}
+  \EU_{\act}(\mathrm{renege} \mid b_{\mathrm{town}})
+  &>
+  \EU_{\act}(\mathrm{pay} \mid b_{\mathrm{town}}),\\
+  \EU_{\pol}(\pi_{P})
+  &>
+  \EU_{\pol}(\pi_{N}).
+\end{align*}
+\end{theorem}
+
+\begin{proof}
+Given town, the fare is a sunk rescue. \(\EU_{\act}(\mathrm{renege}\mid b_{\mathrm{town}}) = 1000 > 0 = \EU_{\act}(\mathrm{pay}\mid b_{\mathrm{town}})\).
+By \eqref{eq:policy-eu}, \(\EU_{\pol}(\pi_{P}) = 0\) and \(\EU_{\pol}(\pi_{N}) = -10^{6}\).
+\end{proof}
+
+\begin{remark}[One schema]
+\label{rem:one-schema}
+The map sending the Bomb model to the hitchhiker model,
+\[
+  (\pi_{L},\pi_{R},b_{\mathrm{bad}},a_{L},a_{R})
+  \mapsto
+  (\pi_{P},\pi_{N},b_{\mathrm{town}},\mathrm{pay},\mathrm{renege}),
+\]
+preserves Definition~\ref{def:disagreement}. The stories differ in \(U\) and in \(S\), not in logical form. Which disagreement feels acceptable is a question about those two functions. The units below are chosen inside each story. Only the direction of the two inequalities is meant to be compared.
+\end{remark}
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Story & Act scope, branch already fixed & Policy scope, before the branch \\
+\midrule
+Bomb & \(-100 > -10^{6}\) & \(-0.1 > -100\) \\
+Hitchhiker & \(1000 > 0\) & \(0 > -10^{6}\) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\facing{The comparison between stories is the bound on the next right-hand page.}
+\end{formalpage}
+
+% ---------------------------------------------------------------------
+\Spread{Blackmail}
+\begin{plainpage}
+Blackmail adds an enemy, and a future.
+
+Someone threatens to publish a secret unless you pay. If people like you pay, you become the kind of target it is worth threatening. If people like you refuse, you may suffer today, and you also become a bad target. Governments do a version of this when they refuse a ransom. A shopkeeper does it by not handing over the till. A parent does it by not buying the candy after the scene in the aisle. The local loss is accepted in order to change who gets selected next time.
+
+This is not a claim about logical destiny. It is a claim about selection. It is true only when the selection is real, and large enough to pay for the harm. Four quantities are enough.
+
+\textbf{Gain.} How much better later worlds are if others treat you as someone who cannot be pushed.
+
+\textbf{Local loss.} What today's refusal costs the person who is actually standing there.
+
+\textbf{Upkeep.} What it costs to remain that kind of person: attention, missed deals, a reputation you have to keep.
+
+\textbf{Extra risk.} A rigid rule can be used against you. Someone may build a threat because you have announced that you will suffer rather than fold.
+
+Refuse, as a rule, only when the gain is larger than those three costs added together. If nobody is watching and nobody will update, refusal is self-harm in a principled costume. The bomb is the special case in which a theory still counts the gain after the doorway has lost access to it.
+
+\facing{Facing page: Theorem~\ref{thm:bound}. The algebra is one subtraction. The modeling is the part that can fail.}
+\end{plainpage}
+\begin{formalpage}
+\begin{definition}[Four-term policy gap]
+\label{def:gap}
+Let \(\pi_{r}\) be a refusing (danger-accepting) policy and \(\pi_{p}\) a paying (locally easier) policy. Suppose the policy-scope gap admits a decomposition
+\begin{equation}
+  \EU_{\pol}(\pi_{r}) - \EU_{\pol}(\pi_{p})
+  =
+  G - L - C - E
+  \label{eq:gap}
+\end{equation}
+with \(G,L,C,E \in \mathbb{R}\), read as selection gain, local loss, commitment cost, and exploitation risk. Equation \eqref{eq:gap} is an accounting identity imposed on a model, not a law derived from \(U\) alone. A model that cannot support the split does not get the theorem.
+\end{definition}
+
+\begin{theorem}[Danger bound]
+\label{thm:bound}
+Under \eqref{eq:gap},
+\[
+  \EU_{\pol}(\pi_{r}) > \EU_{\pol}(\pi_{p})
+  \quad\Longleftrightarrow\quad
+  G > L + C + E.
+\]
+\end{theorem}
+
+\begin{proof}
+The left-hand inequality is \(G - L - C - E > 0\). Add \(L+C+E\) to both sides.
+\end{proof}
+
+\begin{remark}[Where \(G\) is not a term]
+\label{rem:g-drops}
+Conditional on an already selected bad branch, with no further selection left in \(K_{\act}(\,\cdot \mid b_{\mathrm{bad}})\), the act-scope gap contains \(L\) and does not contain \(G\). So
+\[
+  \EU_{\act}(a_{r} \mid b_{\mathrm{bad}})
+  <
+  \EU_{\act}(a_{p} \mid b_{\mathrm{bad}})
+\]
+can hold in the same model as Theorem~\ref{thm:bound}. Bomb-like pathology, in this language, is the evaluation of an act-token with a kernel that still includes a \(G\) the token can no longer reach.
+\end{remark}
+
+\begin{remark}[A number, not a proof]
+If \(G = 50\), \(L = 10\), \(C = 5\), \(E = 20\), then \(G > L+C+E\) and \(\pi_{r}\) wins at policy scope. If the selector cannot see the policy, the honest model has \(G = 0\), and the inequality reverses whenever \(L+C+E > 0\).
+\end{remark}
+\end{formalpage}
+
+% ---------------------------------------------------------------------
+\Spread{Three scoring habits}
+\begin{plainpage}
+Philosophers have names for three habits of scoring. The names matter less than the object each habit is holding.
+
+One habit scores only what your act causes from here. It is the right habit for coffee, and for a bomb that is simply in the room. It gets into trouble when the point of the story is that someone predicted you. A parable: Death has an appointment with you in Damascus. You flee to Aleppo. Death is already going to Aleppo, because Death knew you would flee. If your score counts ``flee'' as a cause of safety and ignores that the prediction tracked the rule, you buy a ticket to the place you die. The act was scored. The predicted trajectory was not.
+
+A second habit scores what your act is evidence of. Sometimes that is sense. A confession really is news. Sometimes it is a mix-up. Suppose a disease causes both a craving to smoke and a later illness, and the cigarette itself does not cause the illness. Refusing the cigarette does not cure you. It only suggests that you are probably the non-craving type. Treating the suggestion as a cure confuses a clue with a steering wheel. Here the size of the agent did not change. The act is still the act. What changed is whether the act is scored as a cause or as a symptom.
+
+A third habit scores the output of a fixed rule, including in the copies and predictions of that rule. It is built to answer the large question. It will sometimes praise a rule whose unlucky copy takes the bomb.
+
+None of these habits is a personality. Small object, diagnostic reading of the same object, or rule-object. Each can earn its keep. Each can be the wrong size, or the wrong reading.
+
+\facing{Facing page: the three kernels. Lesion is a kernel change at fixed scope. Bomb is a scope change.}
+\end{plainpage}
+\begin{formalpage}
+\begin{definition}[Three kernels]
+\label{def:three}
+On a fixed act set \(A\), two kernels may share a scope and still differ. On a larger scope the option set itself changes.
+\begin{itemize}
+  \item \textbf{Causal habit.} \(X = A\) and \(K^{\mathrm{c}}(a) = \mathcal{L}(\,\cdot \mid \doop(A = a))\), the distribution after intervening on the act.
+  \item \textbf{Evidential habit.} \(X = A\) and \(K^{\mathrm{e}}(a) = \mathcal{L}(\,\cdot \mid A = a)\), ordinary conditioning.
+  \item \textbf{Functional habit.} \(X\) is the set of outputs of a fixed decision function \(F\), and \(K^{\mathrm{f}}(o)\) is the distribution in which that output is the value of \(F\), including where predictors or copies compute \(F\).
+\end{itemize}
+The first two are a kernel dispute at act scope. The third also changes the scope. Remark~\ref{rem:theories-are-pairs} was this distinction.
+\end{definition}
+
+\begin{definition}[Lesion]
+\label{def:lesion}
+A hidden type \(T\) influences both the act and the utility, while the intervention on the act does not: \(A \leftarrow T \rightarrow U\), and \(U \perp A \mid \doop(A)\). Smoking stands in for any such act.
+\end{definition}
+
+\begin{theorem}[Diagnostic gap]
+\label{thm:lesion}
+Under Definition~\ref{def:lesion} it is possible that
+\[
+  \EU^{\mathrm{e}}(\mathrm{smoke})
+  <
+  \EU^{\mathrm{e}}(\mathrm{abstain})
+  \qquad\text{while}\qquad
+  \EU^{\mathrm{c}}(\mathrm{smoke})
+  =
+  \EU^{\mathrm{c}}(\mathrm{abstain}).
+\]
+The two act-scope theories disagree, and no policy scope has been introduced.
+\end{theorem}
+
+\begin{proof}
+Choose \(P(T = \mathrm{lesion} \mid \mathrm{smoke}) > P(T = \mathrm{lesion} \mid \mathrm{abstain})\), let the lesion lower \(U\), and let \(\doop(A = a)\) leave the marginal of \(T\) unchanged. Conditioning then moves \(\EU^{\mathrm{e}}\); intervention does not move \(\EU^{\mathrm{c}}\).
+\end{proof}
+
+\begin{remark}[Damascus, in one line]
+If a selector \(S\) is already equal to a function of the predicted act, then \(\doop(A = \mathrm{flee})\) need not change the branch. A causal kernel that omits this dependence scores a futile act as if the selector were inert. That is a missing arrow in \(K^{\mathrm{c}}\), not by itself a larger agent.
+\end{remark}
+\end{formalpage}
+
+% ---------------------------------------------------------------------
+\Spread{One pattern}
+\begin{plainpage}
+Six stories, and then the pattern they share. In each, an act looks foolish for one object and sensible for another. The work is to name the object before praising or blaming the act.
+
+\textbf{The bomb.} Once the bomb is visible, taking it is worse for the person in the room. A rule that would take it is better for almost every run the predictor sorted.
+
+\textbf{The hitchhiker.} Once you are in town, paying is worse for your wallet. Being a payer is what got you out of the desert.
+
+\textbf{Blackmail.} During this threat, paying hurts less. Being known to pay is how you become someone worth threatening.
+
+\textbf{Death in Damascus.} Fleeing feels like a cause of safety. If Death has already aimed at the flight, the ticket is only motion.
+
+\textbf{The harmless craving.} Refusing the cigarette looks like self-protection. If the craving is a symptom and not a cause, refusal only redescribes you.
+
+\textbf{The interview.} Admitting a real weakness costs you an hour of comfort. The interviewer is not collecting the sentence. They are inferring the kind of person who says it when it costs something.
+
+Same pattern, two directions. Sometimes the larger or better-informed score asks for a local sacrifice. Sometimes a local score is already right, and the extra story is a confusion of clues, or of causes. Naming the object does not settle which direction you are in. It stops the direction from being changed in the middle of the sentence ``you should.''
+
+The page on the right is the same six rows, with the object written as a scope or a kernel.
+
+\facing{Facing page: the table, and Proposition~\ref{prop:underspecified}.}
+\end{plainpage}
+\begin{formalpage}
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{1.85cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+Case & The strange act is favored by & and rejected by \\
+\midrule
+Bomb &
+\(K_{\pol}\) for \(\pi_{L}\), before the branch &
+\(K_{\act}(\,\cdot \mid b_{\mathrm{bad}})\) \\[0.25em]
+Hitchhiker &
+\(K_{\pol}\) for \(\pi_{P}\), before the ride &
+\(K_{\act}(\,\cdot \mid b_{\mathrm{town}})\) \\[0.25em]
+Blackmail &
+\(K_{\pol}\) when \(G > L{+}C{+}E\) &
+\(K_{\act}\) on this threat, if \(G\) has already been spent \\[0.25em]
+Damascus &
+a kernel in which fleeing does not move \(S\) &
+a causal kernel that treats \(S\) as inert \\[0.25em]
+Lesion &
+nothing, if ``favored'' means control;
+\(\EU^{\mathrm{e}}\) only \emph{diagnoses} &
+the comparison \(\EU^{\mathrm{e}} \neq \EU^{\mathrm{c}}\) of Theorem~\ref{thm:lesion} \\[0.25em]
+Interview &
+\(K_{\mathrm{role}}\) for the inferred persona &
+\(K_{\act}\) for comfort during the hour \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{proposition}[No prescription without a scope]
+\label{prop:underspecified}
+Let \(D\) contain two scopes, or one scope and two kernels, whose choice sets disagree in the sense of Definition~\ref{def:disagreement} or Theorem~\ref{thm:lesion}. Then the sentence ``the rational act is \(a\)'' has no truth-value in \(D\) until a pair \((\sigma, K_{\sigma})\) is named.
+\end{proposition}
+
+\begin{proof}
+A truth-value would be a property of \(\argmax_{x} \EU(x)\) for some functional \(\EU\). Definitions~\ref{def:bomb} and \ref{def:lesion} each admit two such functionals with different argmax sets. The expression is therefore ambiguous until the functional is fixed. Fixing it is exactly the naming of \((\sigma, K_{\sigma})\).
+\end{proof}
+
+\facing{Naming a scope does not justify it. The next right-hand page is the justification condition, and what it does not settle.}
+\end{formalpage}
+
+% ---------------------------------------------------------------------
+\Spread{When a larger you is real}
+\begin{plainpage}
+You do not need a predictor who is wrong once in ten million tries. A weak version of the pattern is ordinary.
+
+People predict you often. Friends, employers, rivals, schools, markets, and software that has learned your habits. They rarely see a rule written out. They use proxies: tone, history, promises kept, what you do when a promise costs you. The practical question is not whether a perfect predictor exists. It is when your rule is real enough, as something others select on, to be worth a local loss.
+
+Sometimes it is. Returning a wallet, refusing a ransom, keeping a promise after the other person has already relied on it: the person present pays, and the selection is not imaginary.
+
+Sometimes it is not. Then ``I must stay consistent with my policy'' is a noble description of a walk into the bomb. Nobody was selecting. The larger you was a story told by the present you, in order to ignore a local loss.
+
+\CouplingFigure
+
+Three questions stay open on purpose. They are not details to hide inside a formula.
+
+Is the larger object actually visible to the selector, or only to you?
+
+How strong is the link: does a change in the rule change the branch, and by how much?
+
+Who pays? A rule does not bleed. The unlucky person in the bad branch does. A commitment you cannot tell from a machine for manufacturing martyrs is not yet a justified rule. It is the risk term on the facing page.
+
+\facing{Facing page: inert scopes, Theorem~\ref{thm:valid}, and the four things not proved.}
+\end{plainpage}
+\begin{formalpage}
+\begin{definition}[Inert scope]
+\label{def:inert}
+A scope \(\sigma\) is \emph{inert} when \(K_{\sigma}\) is a constant function. Then \(\EU_{\sigma}\) is constant, every option maximizes it, and \(\sigma\) cannot overturn a strict inequality at another scope.
+\end{definition}
+
+\begin{theorem}[Scope-validity criterion]
+\label{thm:valid}
+Let \(\pi_{r}\) realize an act that loses by a strict act-scope gap on the observed branch, and suppose \eqref{eq:gap} holds. Then \(\pi_{r}\) is uniquely preferred at policy scope if and only if \(G > L + C + E\). In particular, if the selector does not depend on the policy, then \(S(\pi_{r}) = S(\pi_{p})\), the gain term available from selection is \(G = 0\), and a model with \(L + C + E > 0\) does not endorse \(\pi_{r}\).
+\end{theorem}
+
+\begin{proof}
+The equivalence is Theorem~\ref{thm:bound}. If \(S\) is independent of policy, the two policies induce the same branch mixture, so any remaining gap comes from acts inside branches, commitment cost, or exploitation. Those are exactly the non-\(G\) terms. With \(G = 0\) and \(L+C+E > 0\), \eqref{eq:gap} is negative.
+\end{proof}
+
+\begin{remark}[Not theorems]
+\label{rem:open}
+The criterion does not decide the following, and this manuscript does not pretend otherwise.
+\begin{itemize}
+  \item \textbf{Reality.} Whether \(K_{\pol}\) is the selector in the world, or a selector in a story the agent is telling.
+  \item \textbf{Strength.} The value of \(G\), hence of \(\eps\) and of \(U\), is an input. The Bomb model's \(\eps = 10^{-7}\) and \(U(\mathrm{death}) = -10^{6}\) are a witness that some inputs invert, not a measurement.
+  \item \textbf{Incidence.} \(L\) is borne by a token in a branch. No theorem here moves that loss onto ``the policy.''
+  \item \textbf{Extortion.} \(E\) grows as a commitment becomes legible and rigid. When \(E\) is large enough the bound fails, however proud the policy sounds.
+\end{itemize}
+\end{remark}
+\end{formalpage}
+
+% ---------------------------------------------------------------------
+\Spread{The bomb is a test}
+\begin{plainpage}
+The bomb is a test, not a trophy and not a reductio you can shout and leave.
+
+If a theory tells someone to take it, the first question is not whether the theory is out of its mind. The first question is which agent the theory is scoring.
+
+If the answer is the person in the doorway, the advice is wrong. The bomb is already there. Proposition on the earlier page, the one that seemed too obvious to write down, still applies. Your next step does not disarm the predictor's past.
+
+If the answer is a wider rule, spread across predictions, copies, reputations, and later selections, the advice may be coherent. Coherent is not the same as justified. The link must be real. The gain must beat the local loss, the upkeep, and the risk of being farmed by anyone who can threaten you. Otherwise the theory has optimized a ghost and sent a body to pay the bill.
+
+Newcomb-like problems are hard because the word ``you'' is too small for them. Sometimes it is too large. The page on the right does not choose your size. It blocks a debate from changing your size in secret, by writing the one implication that does not go through: a better rule does not, by itself, mean a better act for the person who is already in the bad branch.
+
+That is the whole result. It is small on purpose.
+
+When someone says a rational agent takes the bomb, ask where the scope is named, and whether the gain still belongs to the person who would die. If neither line can be pointed to, the argument has changed the subject and kept the word ``you.''
+
+\facing{Facing page: Theorem~\ref{thm:nontransfer}, the ledger of results, and the sources of the stories.}
+\end{plainpage}
+\begin{formalpage}
+\begin{theorem}[Non-transfer]
+\label{thm:nontransfer}
+There exists a scoped decision problem in which
+\[
+  \EU_{\pol}(\pi_{L}) > \EU_{\pol}(\pi_{R})
+\]
+and it is false that
+\[
+  \EU_{\act}(a_{L} \mid b_{\mathrm{bad}}) > \EU_{\act}(a_{R} \mid b_{\mathrm{bad}}).
+\]
+Policy preference does not imply act preference.
+\end{theorem}
+
+\begin{proof}
+The Bomb model of Definition~\ref{def:bomb}, by the two calculations in the proof of Theorem~\ref{thm:inversion}. The policy inequality is \eqref{eq:policy-bomb}. The failed act inequality is the negation of the false direction of \eqref{eq:local-bomb}.
+\end{proof}
+
+\begin{remark}[Ledger]
+The formal pages prove only the following.
+\begin{itemize}
+  \item Two scopes can disagree: Theorem~\ref{thm:inversion}, and the same form in Theorem~\ref{thm:hitch}.
+  \item At a fixed scope, two kernels can disagree: Theorem~\ref{thm:lesion}.
+  \item A dangerous policy is preferred exactly under the bound \(G > L+C+E\), when the gap decomposes that way: Theorem~\ref{thm:bound}.
+  \item The policy verdict does not transfer to the act: Theorem~\ref{thm:nontransfer}.
+  \item Without a named \((\sigma, K_{\sigma})\), ``the'' rational act is not a proposition: Proposition~\ref{prop:underspecified}.
+\end{itemize}
+They do not prove that any named scope is the one a person ought to serve.
+\end{remark}
+
+\vspace{0.35em}
+{\footnotesize
+\textbf{Sources of the stories.}
+Parfit, \textit{Reasons and Persons} (1984), the hitchhiker.
+Gibbard and Harper, ``Counterfactuals and two kinds of expected utility'' (1978), Death in Damascus and the causal/evidential split.
+Yudkowsky and Soares, ``Functional decision theory,'' arXiv:1710.05060 (2017).
+Soares and Fallenstein, ``Toward idealized decision theory,'' arXiv:1507.01986 (2015).
+Levinstein and Soares, ``Cheating Death in Damascus,'' \textit{Journal of Philosophy} 117(5):237--266 (2020).
+MacAskill, ``A critique of functional decision theory'' (2019), the Bomb.
+The lesion is the standard diagnostic counterexample used in that literature; this manuscript does not attribute a winner.\par}
+\end{formalpage}
+
+\end{document}
