@@ -1,0 +1,426 @@
+\documentclass[10pt]{article}
+
+\usepackage[a4paper,margin=0.8in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{cite}
+\usepackage{hyperref}
+\usepackage{enumitem}
+
+\newtheorem{definition}{Definition}
+\newtheorem{assumption}{Assumption}
+\newtheorem{proposition}{Proposition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{conjecture}{Conjecture}
+\newtheorem{remark}{Remark}
+
+\newcommand{\C}{\mathcal C}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\given}{\mid}
+\newcommand{\MI}{I}
+\newcommand{\CMI}{I}
+
+\title{\vspace{-1.5em}Agency Primitives as Blanket-Preserving Computational Substrates\\
+\large Bounded Non-Universal UAD Micro-Agents, Port-Guarded Composition, and Two Minimal Demonstrations}
+\author{Gunnar Zarncke\\AE Studio}
+\date{\vspace{-0.8em}Draft: August 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Unsupervised Agent Discovery (UAD)~\cite{uad2025} aims to recover agents from raw dynamical traces by identifying clusters whose internal and external futures are approximately conditionally independent given sensory and active boundary variables. This suggests a constructive question: can we design an agency primitive from which arbitrarily large agents and computations can be built, while preserving the possibility that the resulting agents remain discoverable by UAD? A naive primitive fails in two opposite ways. If it contains an arbitrary policy, it smuggles the entire agent into one cell. If it decomposes agency into unconstrained functional parts and wraps a Markov blanket around the result, the blanket becomes superficial. This paper proposes a stricter object: a bounded non-universal UAD micro-agent whose allowed composition law is itself blanket-preserving. Each primitive is a finite-state, port-guarded transducer with private internal state, declared sensory ports, declared active ports, and a rule selected from a small fixed family. Cells may compose only by active-port to sensory-port connections; direct hidden-state or memory-to-memory wires are forbidden. We formulate the corresponding local and group blanket scores, show why port-only composition yields a natural compositional boundary, and give two minimal demonstrations. First, four port-mediated NAND micro-agents implement XOR while retaining low UAD-style blanket violation. Second, two port-mediated toggle micro-agents implement a 2-bit counter; adding a forbidden private leak across the proposed boundary sharply raises the blanket score, while including the leaked-to cell restores the boundary. The demonstrations do not prove full computational universality. Rather, they isolate the missing substrate condition: computation must be built from weak agents through an interface discipline that preserves recoverable blankets.
+\end{abstract}
+
+\section{Problem: agency without a wrapper trick}
+
+The motivating target is not merely an agent detector. It is an \emph{agency substrate}: a family of small dynamical units such that large agents can be assembled from them, such assemblies can implement nontrivial computation, and the resulting boundaries are at least in principle recoverable from traces by UAD-like methods. Informally, we want
+\[
+\text{computation whose allowed composition law preserves discoverable blankets.}
+\]
+This condition rules out two tempting but uninformative constructions.
+
+First, one may define a blanketed POMDP cell with an arbitrary policy
+\[
+    a_t \sim \pi(m_t,s_t),
+\]
+then declare it primitive. This is too strong. The policy table or function class can encode any desired behavior; the blanket merely packages an already complete agent. Second, one may decompose an agent into functional combinators such as sense, store, compare, gate, predict, and act, then put a blanket around the whole assembly. This is too weak. The functional wires can perform arbitrary computation before the blanket appears; the blanket becomes a wrapper around an unconstrained computer.
+
+The constructive alternative is to make the interface discipline intrinsic. A primitive should be computationally weak by itself, empirically recognizable as a small UAD candidate when embedded in a trace, and composable only through ports that themselves serve as candidate sensory and active variables. The primitive is therefore neither an arbitrary policy nor a naked functional combinator. It is a \emph{bounded non-universal UAD micro-agent}.
+
+UAD begins with a trace of variables and searches for clusters admitting a partition into internal, sensory, active, and external variables. In its simplest one-step information form, a candidate cluster is blanket-like when
+\begin{equation}
+    J(C) := \CMI(I^C_{t+1};E^C_{t+1}\given S^C_t,A^C_t) \leq \varepsilon.
+    \label{eq:uad-score}
+\end{equation}
+In a more process-level form, one also conditions on the current internal state and checks the factorization
+\begin{equation}
+    \Prob(I^C_{t+1},E^C_{t+1}\given I^C_t,S^C_t,A^C_t)
+    =
+    \Prob(I^C_{t+1}\given I^C_t,S^C_t,A^C_t)
+    \Prob(E^C_{t+1}\given I^C_t,S^C_t,A^C_t),
+    \label{eq:process-blanket}
+\end{equation}
+up to finite-sample, smoothing, and hidden-variable errors. Low blanket violation is not sufficient for agency: stable aggregates, filters, or rocks may have low boundary leakage. The constructive primitive therefore also needs predictive, control, and memory structure. A simple competence-like score is
+\begin{equation}
+    B(C) := \MI(I^C_t;S^C_{t+1})
+    + \MI(A^C_t;E^C_{t+1})
+    + \MI(I^C_{t-k};I^C_{t+1}\given S^C_t,A^C_t)
+    - \beta H(I^C_t),
+    \label{eq:B-score}
+\end{equation}
+where the terms measure predictive information, active influence, lagged memory, and internal complexity cost. The primitive should satisfy a weak version of this score, while remaining too small to contain arbitrary intelligence.
+
+\section{Port-guarded micro-agents}
+
+\begin{definition}[Port-guarded finite transducer]
+A port-guarded finite transducer is a tuple
+\[
+    \C_i=(Q_i,H_i,S_i,A_i,K_i,\omega_i,\rho_i)
+\]
+where $Q_i$ is a public active-state space, $H_i$ is a private internal-state space, $M_i=Q_i\times H_i$ is the full internal state, $S_i$ is a finite product of typed sensory ports, $A_i$ is a finite product of typed active ports, $K_i:M_i\times S_i\to \Delta(M_i)$ is a bounded update kernel, $\omega_i:M_i\to A_i$ exposes only declared active-port values, and $\rho_i$ is an optional local viability or regularity functional. The private coordinate $H_i$ is not externally addressable.
+\end{definition}
+
+The demonstrations below use the smallest useful case,
+\[
+    Q_i=H_i=\{0,1\},\qquad M_i=\{0,1\}^2,
+\]
+with packed state $m_i=(q_i,h_i)$. The active port exposes $q_i$:
+\begin{equation}
+    a^i_t = \omega_i(q^i_t,h^i_t)=q^i_t.
+    \label{eq:active-port}
+\end{equation}
+The private bit $h_i$ changes endogenously with small probability and is never exposed as an active port. This private bit is not needed for the computation; it is included to test whether a hidden non-port leak is detected as a blanket violation.
+
+\begin{definition}[Bounded non-universal UAD micro-agent]
+A port-guarded transducer $\C_i$ is a bounded non-universal UAD micro-agent relative to a trace distribution if:
+\begin{enumerate}[label=(\roman*)]
+    \item its internal state and ports are finite with bounded cardinality independent of network size;
+    \item its update kernel belongs to a fixed small rule family rather than an arbitrary policy class;
+    \item it satisfies a local blanket score $J(\C_i)\leq\varepsilon_i$ under the declared sensory and active ports;
+    \item it has nontrivial predictive/control/memory structure, for example $B(\C_i)>\tau_i$~\cite{biq2025};
+    \item no single cell is computationally universal: its isolated transition system is a finite automaton with bounded memory and no unbounded tape, stack, or policy table.
+\end{enumerate}
+\end{definition}
+
+The term ``micro-agent'' is deliberately modest. It means that the unit is not merely a wire or gate, because it has private state, recurrence, declared ports, and a candidate blanket. But it is not a complete agent in the ordinary strategic sense. Agency is expected to become more robust at higher levels when many weak units form a persistent, predictive, actively coupled, and recoverably blanketed group.
+
+\section{Composition law: no naked functional wires}
+
+Let $G=(V,E)$ be a directed typed graph of cells. A legal edge is of the form
+\[
+    e=(i,a^i_r,j,s^j_k),
+\]
+meaning that active port $a^i_r$ of cell $i$ is wired into sensory port $s^j_k$ of cell $j$. The sensory vector of cell $j$ is assembled only from external inputs and legal active-port signals:
+\begin{equation}
+    s^j_{t,k} = x^{j,k}_t \oplus \bigoplus_{(i,r,j,k)\in E} a^i_{t,r},
+    \label{eq:legal-sensor}
+\end{equation}
+where $x^{j,k}_t$ is an optional exogenous input and $\oplus$ denotes the Boolean operation used in the toy implementation. More generally, $\oplus$ may be replaced by a typed channel kernel. The important restriction is not Booleanity; it is that all cross-cell causal influence passes through declared active and sensory ports.
+
+\begin{definition}[Forbidden private leak]
+A forbidden private leak is any edge by which a private coordinate or hidden function of a source cell affects a target cell or external variable without passing through the source active port and target sensory port. Examples include
+\[
+    h^i_t \to q^j_{t+1},
+    h^i_t \to e^j_{t+1},
+    f(m^1_t,\ldots,m^n_t)\to m^j_{t+1}
+\]
+when $f$ is not represented as declared port-mediated communication.
+\end{definition}
+
+This restriction is the main point. We do not first build a computation and then wrap it. Rather, the allowed computation is defined by a wiring discipline that already determines candidate blankets. For a group $G\subseteq V$, the candidate internal state is
+\[
+    M^G_t=(M^i_t)_{i\in G},
+\]
+and the boundary consists of declared ports crossing between $G$ and $\neg G$ plus relevant exogenous inputs. The group score is
+\begin{equation}
+    J(G)=\CMI(M^G_{t+1};E^G_{t+1}\given S^G_t,A^G_t),
+    \label{eq:group-score}
+\end{equation}
+where $E^G$ contains the observed variables outside $G$.
+
+\begin{proposition}[Port-mediated factorization]
+Assume independent cell update noise and exogenous noise. Suppose every cross-cell influence is represented by legal active-port to sensory-port edges, and suppose the boundary variables of group $G$ include all ports and exogenous variables crossing from $G$ to $\neg G$. Then the next internal state of $G$ and the next outside state factorize conditional on the augmented boundary:
+\begin{equation}
+    \Prob(M^G_{t+1},M^{\neg G}_{t+1}\given M^G_t,M^{\neg G}_t,S^{\partial G}_t,A^{\partial G}_t)
+    =
+    \Prob(M^G_{t+1}\given M^G_t,S^G_t,A^G_t)
+    \Prob(M^{\neg G}_{t+1}\given M^{\neg G}_t,S^{\neg G}_t,A^{\neg G}_t).
+    \label{eq:port-factorization}
+\end{equation}
+Consequently, after sufficient delay augmentation to absorb finite memory and common input history, the population blanket violation of $G$ is zero up to channel noise and estimator error.
+\end{proposition}
+
+\begin{proof}
+Each cell update kernel receives only its own previous internal state and its declared sensory vector. Legal cross-cell influence enters sensory vectors through declared ports. Once the boundary ports and relevant exogenous inputs are fixed, no remaining argument of a cell kernel inside $G$ depends on a private state outside $G$, and no remaining argument of a cell kernel outside $G$ depends on a private state inside $G$. With independent update noise, the joint transition kernel factors as a product over inside and outside cell kernels. Summing over unobserved within-side variables preserves the inside/outside factorization. If the empirical UAD score omits variables that carry filter memory or common history, the exact zero statement becomes approximate; delay embedding or expanded boundary variables recover the ideal conditional independence.
+\end{proof}
+
+\begin{proposition}[Private leaks create boundary pressure]
+Let $G$ be a candidate group and suppose there is a forbidden leak $L=f(H^i_t)$ from a private coordinate of $i\in G$ to a target variable $Y^{\neg G}_{t+1}$ outside $G$. If $L$ is not measurable with respect to the declared boundary variables and has nonzero conditional influence on $Y^{\neg G}_{t+1}$, then
+\begin{equation}
+    \CMI(M^G_{t+1};Y^{\neg G}_{t+1}\given S^G_t,A^G_t) > 0
+    \label{eq:leak-positive}
+\end{equation}
+under the population distribution, except in degenerate cases where the leak is redundant, deterministic from the boundary, or fully masked by noise. Thus a hidden non-port edge either raises the blanket score for $G$ or forces UAD to enlarge the recovered group to include the leaked-to variable.
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+The private coordinate $H^i_t$ contributes to $M^G_t$ and, through recurrence, to $M^G_{t+1}$ with positive mutual information unless it is immediately erased. If $f(H^i_t)$ changes the distribution of $Y^{\neg G}_{t+1}$ after conditioning on declared ports, then $Y^{\neg G}_{t+1}$ carries information about a component of the inside dynamics not screened off by the boundary. By the chain rule for conditional mutual information, the group blanket score receives a positive contribution from this unscreened dependence. If the leaked-to variable is included in $G$, the same edge becomes internal and the boundary score can fall again.
+\end{proof}
+
+\section{Primitive family used in the demonstrations}
+
+Demonstration code lives in the \texttt{agency-detect} repository: \url{https://github.com/GunnarZarncke/agency-detect}. This section gives the mathematical specification needed to reproduce the experiments without listing source code.
+
+Each cell has state
+\[
+    m_t=(q_t,h_t)\in\{0,1\}^2,
+\]
+with active output $a_t=q_t$. The private bit follows a low-rate endogenous flip,
+\begin{equation}
+    h_{t+1}=h_t\oplus \xi_t,
+    \qquad \xi_t\sim\mathrm{Bernoulli}(p_h),
+    \label{eq:h-flip}
+\end{equation}
+with $p_h=0.03$ in the composition demonstration. The public bit $q$ is updated by one rule from a small fixed family. The two principal rules are:
+\begin{align}
+    \textsc{NAND}:\quad q_{t+1} &= \neg(s^0_t\wedge s^1_t),
+    \label{eq:nand-rule}\\[2mm]
+    \textsc{TOGGLE}:\quad q_{t+1} &= q_t\oplus(s^0_t\wedge s^1_t).
+    \label{eq:toggle-rule}
+\end{align}
+A delay rule
+\begin{equation}
+    \textsc{DELAY}:\quad q_{t+1}=s^0_t
+    \label{eq:delay-rule}
+\end{equation}
+serves as an auxiliary decoy in the leak experiment.
+
+No cell is universal. A single cell contains two bits of state and one rule from a fixed finite list. A large network can nevertheless compute because NAND supplies a complete basis for Boolean circuits, while toggle and delay cells provide sequential motifs. This is the intended separation: weak local micro-agents, stronger computation through port-mediated composition.
+
+\section{Demonstration I: XOR from port-mediated NAND micro-agents}
+
+The first demonstration builds XOR from four NAND cells using the standard circuit identity
+\begin{align}
+    n_1 &= \operatorname{NAND}(A,B),\nonumber\\
+    n_2 &= \operatorname{NAND}(A,n_1),\nonumber\\
+    n_3 &= \operatorname{NAND}(B,n_1),\nonumber\\
+    y &= \operatorname{NAND}(n_2,n_3)=A\oplus B.
+    \label{eq:xor-nand}
+\end{align}
+The important point is not that NAND can implement XOR. The important point is that every intermediate value travels only as a public active-port signal into a declared sensory port of another cell. There is no direct wire from the private state or hidden computation of one NAND cell to another.
+
+Inputs $A$ and $B$ are block-random bits, held fixed for blocks of length $10$. Since the cells are one-step delayed, the output is evaluated only after the inputs have settled within a block. The observed settled XOR accuracy is $1.0000$.
+
+Table~\ref{tab:xor-scores} reports the UAD-style scores from the demonstration. The full circuit has near-zero blanket violation relative to the outside because all relevant computation is internal or enters through declared external input ports. Individual NAND cells also have low $J$ but nontrivial predictive, control, and memory scores.
+
+\begin{table}[h]
+\centering
+\caption{UAD-style scores for the port-mediated NAND/XOR circuit. All information quantities are in nats.}
+\label{tab:xor-scores}
+\begin{tabular}{lrrrrr}
+\toprule
+Group & $J$ & $I_{\mathrm{pred}}$ & $I_{\mathrm{ctrl}}$ & $I_{\mathrm{mem}}$ & $B_{\mathrm{like}}$\\
+\midrule
+$n_1$ & 0.0036 & 0.3035 & 0.3990 & 0.4702 & 1.1356\\
+$n_2$ & 0.0033 & 0.2661 & 0.3474 & 0.4782 & 1.0538\\
+$n_3$ & 0.0043 & 0.2843 & 0.3697 & 0.4646 & 1.0800\\
+$y$ & 0.0036 & 0.3461 & 0.4607 & 0.4694 & 1.2347\\
+$n_1,n_2,n_3,y$ & 0.0000 & 1.1239 & 1.3141 & 1.9264 & 4.2312\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The result illustrates the core substrate claim. Computation is not hidden inside an arbitrary policy. It is built from weak, finite, port-guarded cells. Nor is a blanket wrapped around a naked computation after the fact. The computation exists because the active-port to sensory-port composition law allows it.
+
+\section{Demonstration II: a 2-bit counter from toggle micro-agents}
+
+The second demonstration uses two toggle cells to produce a 2-bit counter. Let $b_0$ and $b_1$ be toggle cells. Cell $b_0$ receives constant clock and enable inputs,
+\[
+    s^{b_0}_0=1,
+    \qquad s^{b_0}_1=1,
+\]
+so it toggles every step:
+\[
+    q^{b_0}_{t+1}=q^{b_0}_t\oplus 1.
+\]
+Cell $b_1$ receives the same clock on one sensory port and the public active output of $b_0$ on its enable port:
+\[
+    s^{b_1}_0=1,
+    \qquad s^{b_1}_1=q^{b_0}_t.
+\]
+Thus
+\[
+    q^{b_1}_{t+1}=q^{b_1}_t\oplus q^{b_0}_t.
+\]
+The pair emits the repeating sequence
+\[
+    q^{b_0}_t+2q^{b_1}_t = 0,1,2,3,0,1,2,3,\ldots
+\]
+up to the convention induced by one-step emission. The observed sequence accuracy is $1.0000$.
+
+A third auxiliary delay cell, called \emph{decoy}, receives a constant zero input and is outside the intended counter. In the legal composition condition, the counter is only connected by declared ports. In the illegal condition, a forbidden hidden edge injects the private bit $h^{b_0}_t$ into the decoy's next public bit, bypassing $b_0$'s active port and the decoy's sensory port.
+
+Table~\ref{tab:counter-legal} reports the legal case. The pair $(b_0,b_1)$ has low blanket violation and a substantially larger competence-like score than either cell alone. Including the decoy trivially gives zero outside score because little relevant exterior remains, but the main point is that the intended counter group is already blanket-like.
+
+\begin{table}[h]
+\centering
+\caption{Counter under legal port-only composition. All quantities are in nats.}
+\label{tab:counter-legal}
+\begin{tabular}{lrrrrr}
+\toprule
+Group & $J$ & $I_{\mathrm{pred}}$ & $I_{\mathrm{ctrl}}$ & $I_{\mathrm{mem}}$ & $B_{\mathrm{like}}$\\
+\midrule
+$b_0$ & 0.0009 & 0.0000 & 0.6931 & 0.4701 & 1.1217\\
+$b_1$ & 0.0007 & 0.0000 & 0.0000 & 0.4692 & 0.4276\\
+$b_0,b_1$ & 0.0009 & 0.6931 & 1.3863 & 0.9397 & 2.9360\\
+$b_0,b_1,\mathrm{decoy}$ & 0.0000 & 0.6931 & 1.3863 & 1.4083 & 3.3838\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:counter-leak} reports the illegal case. The hidden private leak sharply raises the blanket violation for groups whose proposed boundary is crossed by the leak. For the intended counter group $(b_0,b_1)$, $J$ rises from $0.0009$ to $0.5585$. When the decoy is included inside the candidate group, the boundary is restored and $J$ falls to zero.
+
+\begin{table}[h]
+\centering
+\caption{Counter with forbidden private leak $h_{b_0}\to\mathrm{decoy}$. All quantities are in nats.}
+\label{tab:counter-leak}
+\begin{tabular}{lrrrrr}
+\toprule
+Group & $J$ & $I_{\mathrm{pred}}$ & $I_{\mathrm{ctrl}}$ & $I_{\mathrm{mem}}$ & $B_{\mathrm{like}}$\\
+\midrule
+$b_0$ & 0.5581 & 0.0000 & 0.6931 & 0.4701 & 1.1217\\
+$b_1$ & 0.0009 & 0.0000 & 0.0000 & 0.4692 & 0.4276\\
+$b_0,b_1$ & 0.5585 & 0.6931 & 1.3863 & 0.9397 & 2.9360\\
+$b_0,b_1,\mathrm{decoy}$ & 0.0000 & 0.6931 & 1.9450 & 0.9417 & 3.4719\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+This is the main empirical signature we want. The same finite cells and almost the same computation are present in both runs. What changes is the composition law. Legal port composition preserves the discoverable blanket; illegal hidden composition creates unscreened dependence. UAD should either penalize the proposed group or expand it until the leak is internal.
+
+\section{What the demonstrations establish}
+
+The demonstrations are small, but they separate four claims that are often conflated.
+
+First, a bounded non-universal micro-agent can still be a UAD candidate. The cells have private state, recurrence, active output, declared sensory input, and nonzero predictive/control/memory scores. They are not merely functional combinators.
+
+Second, computation can be built without naked functional wires. The XOR circuit is an ordinary NAND construction, but every NAND output is a public active-port signal. The counter is a sequential construction, but the carry-like influence from $b_0$ to $b_1$ is also a public port signal.
+
+Third, the blanket is not a wrapper around computation. If it were merely a wrapper, the hidden leak would not matter. In the leak condition, however, one private bit crossing the boundary raises $J$ by roughly three orders of magnitude relative to the legal counter case.
+
+Fourth, the correct recovered agent boundary is endogenous to the wiring. With no leak, $(b_0,b_1)$ is a good candidate counter-agent. With the leak, $(b_0,b_1)$ is no longer closed; $(b_0,b_1,\mathrm{decoy})$ becomes the lower-violation candidate. This matches the UAD intuition that agent boundaries are not labels but discovered screening structures.
+
+\section{Relation to POMDP interpretations and intentional compression}
+
+A port-guarded micro-agent is weaker than a full POMDP solver~\cite{kaelbling1998pomdp,biehl2022pomdp}. A POMDP interpretation typically assigns beliefs, rewards, and optimal actions to a system, often through an interpretation map from physical or machine states to belief states. That is useful for formal agency, but too rich for a primitive if the policy is unconstrained. Here the primitive does not contain an arbitrary optimal policy. It contains a small local rule, typed ports, recurrence, and private state. Larger POMDP-like behavior may be interpreted at the level of composed groups, not assumed at the cell level.
+
+The construction is also compatible with intentional-compression approaches~\cite{eis2025,dennett1987intentional}. If a group of port-guarded cells is better compressed by a bounded-rational or goal-directed model than by a purely mechanistic baseline, it may have high intentional gain. But this gain should be measured after discovery of a candidate boundary, not built into an unconstrained primitive. The design ordering is therefore:
+\[
+    \text{port-guarded weak cells}
+    \to
+    \text{candidate blankets}
+    \to
+    \text{predictive/control/viability scores}
+    \to
+    \text{intentional or POMDP interpretation if warranted.}
+\]
+
+\section{Recoverability under observation channels}
+
+The demonstrations use clean symbolic traces. Real UAD rarely observes the underlying substrate directly. It observes an observation-channel transform
+\[
+    Y_t = K(X_{t-r:t})+\eta_t,
+\]
+where $K$ may smooth over time, mix variables, coarse-grain states, or impose segmentation artifacts~\cite{zarncke2026smoothing,Tishby2000IB,friston2010free}. A designed agency substrate should therefore not merely have formal blankets. It should have margins large enough to survive observation distortion. A generic recoverability condition has the form
+\begin{equation}
+    \Delta > 2\delta_K + 2\epsilon_{\mathrm{est}},
+    \label{eq:margin-condition}
+\end{equation}
+where $\Delta$ is the separation margin between the true candidate and alternatives, $\delta_K$ is observation-channel distortion, and $\epsilon_{\mathrm{est}}$ is finite-sample estimation error.
+
+The port discipline helps because it creates repeated, typed, low-dimensional boundary variables. It does not solve recoverability by itself. If ports are temporally smeared, hidden state is mixed into external variables, or multiple cells are aggregated into one observed channel, UAD may recover only a coarse-grained equivalence class. Thus the correct design target is not exact raw recovery under arbitrary observation. It is high-margin recovery under expected observation channels.
+
+\section{Limits and open problems}
+
+The strongest unsupported claim would be full universality plus discoverability. The present demonstrations do not prove it. NAND gives a functionally complete basis for finite Boolean circuits. Toggle and delay motifs give sequential finite-state behavior. To claim arbitrary algorithms, one needs an unbounded family of networks, a clocking discipline, fanout and copying constructions, error behavior under stochasticity, and a proof that the relevant group blankets retain margin as the network scales.
+
+There is also a tension between computation and discoverability. Computation benefits from rich internal wiring, memory, fanout, and shared clocks. Discoverability benefits from sparse, typed, low-leakage interfaces. The port-guarded basis is a way of making this tension explicit rather than hiding it. But large networks may still develop near-degenerate candidate boundaries, common-clock confounds, or high-order dependencies that require delay-augmented UAD rather than the simple one-step score.
+
+A further issue is adversariality. The construction is appropriate for engineered transparent substrates. It does not show that adversarial agents cannot create port-like camouflage, encrypt boundary signals, or distribute critical state across observation-equivalent variables. For safety applications, the primitive should be combined with randomized interventions, hardware or software provenance tags, and observation-channel perturbation tests.
+
+Finally, agency remains graded. A NAND cell with recurrence and ports is a micro-agent only in a deliberately weak UAD sense. It is not a strategic organism. The useful claim is not that every primitive is fully agentic, but that the primitive is already subject to the same blanket discipline as the larger agents it composes into.
+
+\section{Conclusion}
+
+The proposed primitive is a bounded non-universal UAD micro-agent: a small finite transducer with private state, declared sensory ports, declared active ports, and a fixed local rule. Its defining feature is not internal intelligence but a composition law. Cells may interact only through active-port to sensory-port connections. This makes the blanket-preserving interface part of the computational substrate rather than a wrapper around it.
+
+The NAND/XOR and toggle-counter demonstrations show the intended shape. Weak cells can compose into nontrivial computation. Legal port-mediated composition preserves low UAD-style blanket violation. A forbidden private leak raises the blanket score for groups whose proposed boundary is crossed, and including the leaked-to cell restores closure. This is not yet a theory of arbitrary agency. It is a minimal working example of the substrate condition that such a theory needs:
+\[
+    \boxed{\text{computation whose allowed composition law preserves discoverable blankets}.}
+\]
+
+\appendix
+
+\section{Empirical information estimators}
+
+For a finite trace, entropy is estimated by plug-in frequencies:
+\[
+    \widehat H(X)=-\sum_x \widehat p(x)\log \widehat p(x).
+\]
+Mutual information is estimated as
+\[
+    \widehat I(X;Y)=\sum_{x,y}\widehat p(x,y)\log\frac{\widehat p(x,y)}{\widehat p(x)\widehat p(y)},
+\]
+and conditional mutual information as
+\[
+    \widehat I(X;Y\given Z)=
+    \sum_{x,y,z}\widehat p(x,y,z)
+    \log\frac{\widehat p(x,y,z)\widehat p(z)}{\widehat p(x,z)\widehat p(y,z)}.
+\]
+All quantities in the tables are in nats. The demonstration uses the group score
+\[
+    \widehat J(G)=\widehat I(M^G_{t+1};E^G_{t+1}\given S^G_t,A^G_t).
+\]
+The competence-like score is
+\[
+    \widehat B_{\mathrm{like}}(G)=
+    \widehat I(M^G_t;S^G_{t+1})
+    +\widehat I(A^G_t;M^G_{t+1})
+    +\widehat I(M^G_{t-1};M^G_{t+1}\given S^G_t,A^G_t)
+    -0.03\widehat H(M^G_t).
+\]
+The control term in the demo uses next group state rather than environment state for numerical stability in the tiny circuits; in a richer environment it should be replaced by $I(A^G_t;E^G_{t+1})$ or by an interventional control score.
+
+\section{Basic port-preserving regulatory demo}
+
+A simpler preliminary demonstration uses four bounded micro-agents with $m\in\{0,1,2,3\}$, one binary sensory port, and one binary active port. Each cell has a fixed action/update rule: a belief bit assimilates the current sensor with probability $0.85$, a private mode bit flips with probability $0.04$, and the action is a fixed one-step homeostatic response to the sensed bit. Legal composition is again active-port to sensory-port only.
+
+In the port-preserving condition, representative blanket scores were small: $J(0)=0.0530$, $J(0,1)=0.0684$, and $J(0,1,2)=0.0325$. Adding a forbidden private leak from cell $0$ to an outside environmental bit raised the corresponding scores to $J(0)=0.4205$, $J(0,1)=0.4357$, and $J(0,1,2)=0.3992$. Including the leaked-to cell inside the candidate group reduced the score again, e.g. $J(0,1,3)=0.0625$. This preliminary experiment has less computational content than the NAND and toggle demonstrations, but it isolates the same boundary mechanism.
+
+\section{Demonstration parameters}
+
+For the NAND/XOR experiment, the trace length is $T=40000$, inputs are block-random with block length $10$, and evaluation ignores the first five steps of each block to allow delayed gates to settle. The four cells are initialized with public bits $(1,1,1,0)$. The private bit flip probability is $p_h=0.03$.
+
+For the counter experiment, $T=40000$, both clock and enable are constant one for $b_0$, and $b_1$ receives clock one plus the public output of $b_0$ as enable. The decoy receives constant zero through its declared input. In the illegal condition, $h^{b_0}_t$ is XORed directly into the decoy's next public bit after legal updates. This is the sole difference between the legal and illegal counter traces.
+
+\section{Toward a universality theorem}
+
+A plausible universality theorem would use an infinite family of finite port-guarded networks. One route is:
+\begin{enumerate}[label=(\roman*)]
+    \item NAND cells implement combinational Boolean circuits.
+    \item Delay and toggle cells implement registers, clocks, and finite-state control.
+    \item Port-mediated fanout/copy motifs distribute public active bits to multiple sensory ports.
+    \item A family of such networks simulates bounded-time prefixes of a register machine or cellular automaton.
+    \item For each finite network, the port-mediated factorization proposition gives an exact augmented blanket in the ideal trace model.
+    \item A scaling condition lower-bounds the blanket margin as circuit size grows, or introduces modular hierarchy so that UAD recovers subcircuits and macrocircuits at appropriate resolutions.
+\end{enumerate}
+The last step is the hard one. Functional completeness alone is not enough. The universality proof must be accompanied by a recoverability proof.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

@@ -8,6 +8,13 @@ conversation-level decisions and rationale, see [`docs/conversations/README.md`]
 
 ---
 
+## 2026-10-21 — Agency Primitives Paper In Collection
+
+- Added [`docs/papers/agency-primitives/`](papers/agency-primitives/) (port-guarded micro-agents, NAND/XOR and counter demos) with standard build and shared bibliography.
+- Registered **APR** in the papers README and dependency graph (depends on UAD, BIQ, SMU, EIS).
+
+---
+
 ## 2026-05-26 — Validation And Estimator Cleanup
 
 - Verified existing adaptive/threshold/MI tests and committed the go/no-go sweep script.

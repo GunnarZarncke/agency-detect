@@ -4,6 +4,7 @@ LaTeX sources and built PDFs for each paper. Rebuild with the corresponding `bui
 
 | Paper | Source | PDF | Build |
 |-------|--------|-----|-------|
+| Agency Primitives as Blanket-Preserving Computational Substrates | [agency-primitives.tex](agency-primitives/agency-primitives.tex) | [PDF](agency-primitives/agency-primitives.pdf) | `agency-primitives/build.sh` |
 | Handles Before Interventions: Access-Model UAD | [access-uad.tex](access-uad/access-uad.tex) | [PDF](access-uad/access-uad.pdf) | `access-uad/build.sh` — toy benchmark: [`uad_handles/README.md`](../../uad_handles/README.md) |
 | Foundations of Unsupervised Agent Discovery | [unsupervised-agent-discovery.tex](unsupervised-agent-discovery/unsupervised-agent-discovery.tex) | [PDF](unsupervised-agent-discovery/unsupervised-agent-discovery.pdf) | `unsupervised-agent-discovery/build.sh` |
 | Formalization of Acausal Trade atop UAD | [acausal_trade_uad_formalization.tex](acausal-trade-uad-formalization/acausal_trade_uad_formalization.tex) | [PDF](acausal-trade-uad-formalization/acausal_trade_uad_formalization.pdf) | `acausal-trade-uad-formalization/build.sh` |
@@ -21,6 +22,7 @@ LaTeX sources and built PDFs for each paper. Rebuild with the corresponding `bui
 Build from the repo root:
 
 ```bash
+docs/papers/agency-primitives/build.sh
 docs/papers/access-uad/build.sh
 docs/papers/acausal-trade-uad-formalization/build.sh
 docs/papers/applications-uad-loops/build.sh
@@ -55,6 +57,7 @@ Arrows point from citing paper to cited paper. [DOT source](paper-dependencies.d
 | ACC | Access-Model UAD | Handles / interventions; identifiability under access |
 | SMU | Smoothed Agent Recoverability | Observation-channel recoverability of blankets |
 | SCB | Stealth--Capability Bounds | Adversarial hiding vs BIQ under a filter family |
+| APR | Agency Primitives (Port-Guarded Micro-Agents) | Constructive substrate: bounded non-universal cells, port-only composition, blanket-preserving demos (XOR, counter, leak) |
 | MBU | Discovering Maintained Agent Boundaries | Viability/repair axis on UAD, distinct from B-IQ competence; observational rung before ACC handles; constrained by SMU and SCB |
 | PCC | Preference-Conditioned Capability | Capability relative to inferred preferences |
 | CWU | Construction Without Understanding | Construction vs reflective control |
