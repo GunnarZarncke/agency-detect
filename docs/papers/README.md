@@ -42,7 +42,7 @@ LaTeX build artifacts (`*.aux`, `*.log`, etc.) are gitignored. Paper PDFs are tr
 
 ## Paper dependency graph
 
-Arrows point from citing paper to cited paper. [DOT source](paper-dependencies.dot). Rebuild the figure with `dot -Tpng paper-dependencies.dot -o paper-dependencies.png`.
+Arrows point from citing paper to cited paper (transitive reduction: only direct dependencies, no edge implied by a longer path). [DOT source](paper-dependencies.dot). Rebuild the figure with `dot -Tpng paper-dependencies.dot -o paper-dependencies.png`.
 
 ![Paper dependencies](paper-dependencies.png)
 
