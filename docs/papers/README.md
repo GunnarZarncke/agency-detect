@@ -53,13 +53,13 @@ Arrows point from citing paper to cited paper (transitive reduction: only direct
 | BIQ | Bitwise Intelligence | Competence score (prediction, control, memory) |
 | EIS | Endogenized Intentional Stance | Compression-based agency, not a UAD child |
 | ACT | Acausal Trade Formalization | Decision theory on UAD + ABC |
-| APP | Empirical Detection of Free-Energy Loops | Empirical ABC; dashed edges to the brain-to-values repo |
+| APP | Empirical Detection of Free-Energy Loops | Empirical ABC; cites LHCV readout tests (brain-to-values) |
 | ACC | Access-Model UAD | Handles / interventions; identifiability under access |
 | SMU | Smoothed Agent Recoverability | Observation-channel recoverability of blankets |
 | SCB | Stealth--Capability Bounds | Adversarial hiding vs BIQ under a filter family |
 | APR | Agency Primitives (Port-Guarded Micro-Agents) | Constructive substrate: bounded non-universal cells, port-only composition, blanket-preserving demos (XOR, counter, leak) |
 | MBU | Discovering Maintained Agent Boundaries | Viability/repair axis on UAD, distinct from B-IQ competence; observational rung before ACC handles; constrained by SMU and SCB |
-| PCC | Preference-Conditioned Capability | Capability relative to inferred preferences |
+| PCC | Preference-Conditioned Capability | Capability relative to inferred preferences; cross-refs LHCV, unit-of-caring, value-bundle inference |
 | CWU | Construction Without Understanding | Construction vs reflective control |
 | LIT | UAD Literature Review | Survey |
-| FEL / LHV / LHV2 | brain-to-values papers | External (dashed) |
+| FEL / LHV / LHV2 / UoC / VBI | brain-to-values papers | External (dashed) |

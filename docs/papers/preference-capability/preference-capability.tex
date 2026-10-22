@@ -26,7 +26,7 @@ Large\textendash language models (LLMs) excel at raw prediction, but deployed ag
 \section{Introduction}
 Distinguishing \emph{predicting $P$} from \emph{preferring $P$} is central to alignment discussions. The UAD framework discovers agents as Markov\textendash blanket partitions in raw dynamics and exposes separate information flows for prediction and control \citep{ZarnckeUAD}. B\textendash IQ adds a task\textendash agnostic competence functional combining predictive and control mutual information with cost terms \citep{ZarnckeBIQ}. Yet both quantities are \emph{raw} channels: they measure total prediction and control, not necessarily directed at the agent's goals.
 
-This paper introduces a \emph{preference\textendash conditioned} refinement of these channels and shows how, for LLM agent loops, we can (i) infer \\"wants\\" as prior preferences over future observations and (ii) measure competence at \emph{realizing} those wants. The result sharpens why LLMs, though strong at $I_{\mathrm{pred}}$, often underperform at $I^{\text{want}}_{\mathrm{pred}}$ and $I^{\text{want}}_{\mathrm{ctrl}}$ compared to biological agents.
+This paper introduces a \emph{preference\textendash conditioned} refinement of these channels and shows how, for LLM agent loops, we can (i) infer \\"wants\\" as prior preferences over future observations and (ii) measure competence at \emph{realizing} those wants. The result sharpens why LLMs, though strong at $I_{\mathrm{pred}}$, often underperform at $I^{\text{want}}_{\mathrm{pred}}$ and $I^{\text{want}}_{\mathrm{ctrl}}$ compared to biological agents. Companion work on compressed control coordinates, bearer scope, and capability--observability in value-bundle inference \citep{ZarnckeLHCV, ZarnckeUoC, ZarnckeVBI} treats the same separation between raw channels and structured valuation at a different layer of the stack.
 
 \paragraph{Contributions}
 \begin{enumerate}[leftmargin=2em]
@@ -144,6 +144,15 @@ Gunnar Zarncke. Attractor Basins of Cooperation, Privacy, and Parasite Persisten
 
 \bibitem[Zarncke(2025d)]{ZarnckeAcausal}
 Gunnar Zarncke. A Formalization of Acausal Trade on Top of Unsupervised Agent Discovery. AE Studio, 2025.
+
+\bibitem[Zarncke(2026a)]{ZarnckeLHCV}
+Gunnar Zarncke. From Free-Energy Loops in the Brain to Human Values (LHCV v2). Companion manuscript, brain-to-values research program, 2026.
+
+\bibitem[Zarncke(2026b)]{ZarnckeUoC}
+Gunnar Zarncke. A Unit of Caring: Integrity Pressure, Suffering, and Cross-Scale Aggregation. Companion manuscript, brain-to-values research program, 2026.
+
+\bibitem[Zarncke(2026c)]{ZarnckeVBI}
+Gunnar Zarncke. Capability and Observability Effects in Value-Bundle Inference. Companion manuscript, brain-to-values research program, 2026.
 
 \bibitem[Friston(2010)]{Friston2010}
 Karl Friston. The free-energy principle: a unified brain theory? \emph{Nature Reviews Neuroscience}, 11(2):127--138, 2010.
