@@ -8,6 +8,13 @@ conversation-level decisions and rationale, see [`docs/conversations/README.md`]
 
 ---
 
+## 2026-11-27 — Cross-Scale Adaptive Dynamics Paper In Collection
+
+- Added [`docs/papers/cross-scale-adaptive-dynamics/`](papers/cross-scale-adaptive-dynamics/) (conditional value of independent adaptive capacity) with the standard build and shared bibliography.
+- Registered **CSAD** in the papers README and dependency graph, with no citation edge into the UAD stack.
+
+---
+
 ## 2026-10-21 — Agency Primitives Paper In Collection
 
 - Added [`docs/papers/agency-primitives/`](papers/agency-primitives/) (port-guarded micro-agents, NAND/XOR and counter demos) with standard build and shared bibliography.

@@ -25,6 +25,7 @@ digraph paper_dependencies {
     CWU  [label="Construction Without\nUnderstanding", fillcolor="#D4E8C2"];
     LIT  [label="UAD Literature\nReview", fillcolor="#E8E8E8"];
     EIS  [label="Endogenized\nIntentional Stance", fillcolor="#F0D9A0"];
+    CSAD [label="Cross-Scale Adaptive\nDynamics", fillcolor="#F0D9A0"];
 
     // Papers in brain-to-values repo (dashed border)
     FEL  [label="Stratification of\nFree-Energy Loops\n(brain-to-values)", fillcolor="white", style="rounded,dashed", color="#888888", fontcolor="#666666"];

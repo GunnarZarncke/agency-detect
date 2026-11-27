@@ -1,0 +1,449 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,array}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit}
+\usepackage{microtype}
+\usepackage[round,authoryear]{natbib}
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=teal,
+  urlcolor=magenta,
+  pdftitle={Cross-Scale Adaptive Dynamics: Why Not Absorb the Partner?},
+  pdfauthor={Gunnar Zarncke}
+}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\Prb}{\mathbb{P}}
+\newcommand{\Ex}{\mathbb{E}}
+\newcommand{\Ac}{\mathcal{A}}
+\newcommand{\doop}{\operatorname{do}}
+
+\tikzset{
+  bx/.style={draw,rounded corners=3pt,align=center,inner sep=7pt,font=\small},
+  part/.style={draw,dashed,rounded corners=3pt,align=center,inner sep=7pt,font=\small},
+  edge/.style={-{Stealth[length=2.3mm]},semithick},
+  altedge/.style={-{Stealth[length=2.3mm]},semithick,densely dashed},
+  quiet/.style={font=\footnotesize,align=center}
+}
+
+\title{Cross-Scale Adaptive Dynamics: Why Not Absorb the Partner?\\
+\large Viability and the Conditional Value of Independent Adaptation}
+\author{Gunnar Zarncke}
+\date{November 27, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Successful adaptive systems often internalize the functions of other systems while reducing their independence. Yet they also rely on heterogeneous partners, recruit new collaborators, and sometimes invest in the capabilities of entities they do not control. Why would a focal system maintain another system's \emph{independent capacity to adapt} if it can instead absorb or replace its present functions? We approach this question through viability across organizational scales, distinguishing continuation of a function, survival of its bearer, and the bearer's capacity to generate and exercise future adaptations. Major evolutionary transitions make replacement and assimilation serious competitors; response diversity and irreversibility establish more limited reasons to keep options available. The less settled question is when preserving an independently adapting \emph{process}, rather than a stock of known responses, benefits focal viability after information, coordination, substitution, and conflict costs are counted. Communication and negotiation can make external adaptation accessible, but can equally facilitate control. Investment in potential partners can alter what those partners become: organizational boundaries arise through the interaction of allocation choices and partly uncontrolled adaptive responses, whether initiated by dispersed actors or a central coordinator. Recurrent recruitment shows that boundaries move. The observed transitions are selected successes, and do not establish a general return to preserving or enhancing distant systems. Unknown future collaborators, and a record of past cooperation, are further possible sources of value. The running example is medicine in which artificial systems replace independent human expertise.
+\end{abstract}
+\noindent\textbf{Keywords:} viability; organizational scale; adaptive capacity; evolutionary transitions; biodiversity insurance; option value; coordination; symbiosis; artificial intelligence.
+
+\section{The paradox of successful integration}\label{sec:paradox}
+
+Imagine a society in which increasingly capable artificial systems diagnose diseases, design treatments, maintain hospitals, and train the next generation of medical systems. The transition could be an enormous success: people receive better treatment, and the resources once needed to maintain independent human medical expertise are used elsewhere. Over time, however, human institutions might lose the experience required to reconstruct that expertise without artificial assistance. Human lives could become more secure while one source of human society's independent adaptive capacity contracts.
+
+\emph{What has the larger organization gained, and what, if anything, has it lost?} If artificial systems perform every presently required medical function more reliably, perhaps the loss is inconsequential. But if future problems demand capabilities not yet anticipated, a dependency that was efficient in the present could matter later. We need a way to distinguish preservation of a service from preservation of the system capable of learning how to provide new services.
+
+Major evolutionary transitions repeatedly produce higher-level organizations whose components lose opportunities for independent reproduction and control \citep{maynardsmith1995,west2015}. Multicellular organisms do not need each differentiated cell to remain a viable independent organism. Nevertheless, ecological communities can benefit from contributors that respond differently to disturbance, even when those contributors are partly redundant under ordinary conditions \citep{yachi1999,elmqvist2003,isbell2018}. And organisms recruit previously external partners while sometimes becoming permanently dependent on them. \emph{Successful integration often eliminates independence; successful adaptation can also exploit it.}
+
+We call the general problem \emph{cross-scale adaptive dynamics}. A focal system $G$ persists through processes occurring in itself, in controlled components, and in other systems with which it interacts. The question is whether, and under what conditions, $G$ gains from retaining or increasing a system $i$'s capacity to sense, learn, reorganize, and act \emph{independently}, instead of merely retaining $i$'s present output. Selection, learning, design, and strategic choice may implement different decision processes and need not optimize the same objective.
+
+\subsection{Viability sets the terms, but does not settle the choice}
+
+We use \emph{viability} in the ordinary control-theoretic sense: remaining within specified conditions necessary for continuation over a chosen horizon \citep{aubin1990}. For a focal process $G$ with first exit time $\tau_G$ from its viable region, a compact measure is
+\begin{equation}\label{eq:vg}
+ V_G(s;T,B)=\Prb(\tau_G>T\mid\doop(s),B,\mathcal M),
+\end{equation}
+where $s$ denotes an organizational intervention, $B$ its resource and information constraints, and $\mathcal M$ the assumed disturbance and transition model. Actual evolution need not maximize this probability. An organism's survival, the persistence of its lineage, a company's continuation, and a civilization's ability to reproduce its organization require different viable regions and may be ranked differently by their respective selection processes. Formal qualifications are gathered in Appendix~\ref{app:formal}.
+
+Four questions: \emph{Does $G$ continue? Does the particular bearer $i$ continue? Can $i$ still adapt without $G$ controlling every relevant choice? Does $G$ still obtain the function $i$ once supplied?} A function can survive the replacement of its bearer; a bearer can survive without autonomy; increased specialization can improve contribution while narrowing the range of independent responses. \emph{Independent adaptive capacity} is a profile of what disturbances a process can detect and respond to, what new responses it can learn, and what control it can exercise under specified counterfactual access to resources and observations.
+
+Humanity might remain alive even if the larger civilization no longer relies on human adaptation. Continued human independence might instead be expensive or conflicting.
+
+\section{Why not replace it?}\label{sec:replace}
+
+The case for replacement is stronger than an appeal to diversity initially suggests. If a system requires glucose transport, temperature regulation, or medical diagnosis, it normally requires the \emph{function}, not the continued identity of the original performer. A new mechanism that provides the same service at lower total cost may improve viability even if the former bearer disappears. In many successful biological transitions the relevant functions are retained while their previous independently reproducing organizations cease to exist \citep{maynardsmith1995,west2015,hill2014}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+ \node[bx,minimum width=4.8cm,minimum height=0.8cm] (leftG) at (-3.0,1.5) {Focal system $G$};
+ \node[bx,minimum width=4.8cm,minimum height=0.8cm] (rightG) at (3.0,1.5) {Focal system $G$};
+ \node[part,minimum width=4.8cm,minimum height=1.05cm] (leftI) at (-3.0,-0.2) {Distinct bearer $i$\\\footnotesize delivers $f$, can learn $f'$};
+ \node[bx,minimum width=4.8cm,minimum height=1.05cm] (rightI) at (3.0,-0.2) {Replacement mechanism $r$\\\footnotesize delivers $f$};
+ \draw[altedge] (leftI.north) -- node[right,font=\footnotesize] {$f$} (leftG.south);
+ \draw[edge] (rightI.north) -- node[right,font=\footnotesize] {$f$} (rightG.south);
+ \node[quiet] at (-3,-1.51) {Function and bearer may persist;\\independent adaptation remains possible};
+ \node[quiet] at (3,-1.51) {Function persists; the old bearer\\and its adaptive search may not};
+ \draw[dashed,draw=black!40] (0,-1.93) -- (0,2.05);
+\end{tikzpicture}
+\caption{The replacement challenge. Equal current functional output is compatible with different fates for the original bearer and its future adaptive search.}\label{fig:replacement}
+\end{figure}
+
+Replacing a process with a fixed module can preserve its current contribution, but replacing a process that can independently discover new responses requires more than matching its present output (Figure~\ref{fig:replacement}). A central organization might itself contain diverse modules, run experiments, learn new functions, and delegate local control.
+
+\subsection{The emulation objection}
+
+Suppose a central controller can receive the same information, perform the same computations, take the same actions with the same timing, and at no greater cost implement every policy available to a distributed arrangement. Under a shared focal viability criterion, its feasible policy set contains that of the distributed arrangement. Its best attainable viability therefore cannot be lower (Appendix~\ref{app:formal}). \emph{Distribution by itself does not generate a performance advantage.}
+
+Local observations may be costly or too late to communicate; models may omit rare contingencies; central coordination can be a computational bottleneck; distributed processes may explore possibilities in parallel; independent reproduction can preserve variation not maintained by a central design. Cybernetic work on requisite variety and regulation provides a useful foundation \citep{ashby1956,conant1970}; highly optimized tolerance shows how robustness to modeled disturbances can coexist with fragility elsewhere \citep{carlson2000}. Neither yields a general preference for autonomous partners.
+
+\subsection{What, precisely, would be preserved?}
+
+Three distinct contributions are often lumped together under ``diversity.'' First, \emph{response diversity}: different existing mechanisms react differently to a disturbance. Second, \emph{local responsiveness}: a process can observe and act where a larger controller cannot obtain information in time. Third, \emph{adaptive search}: a process can learn, mutate, invent, or reorganize to produce responses that were not available at the outset. The first can be supplied by a fixed portfolio of algorithms; the second by delegated control without independent goals or reproduction. Only the third necessarily raises the question of how to maintain a continuing source of new capabilities, and even then it need not require an organizationally independent bearer.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+ \node[bx,minimum width=4.55cm,minimum height=1.25cm] at (-4.85,0) {\textbf{Fixed response diversity}\\\footnotesize Several known responses;\\choose among them};
+ \node[bx,minimum width=4.55cm,minimum height=1.25cm] at (0,0) {\textbf{Local responsiveness}\\\footnotesize Observe and act locally;\\avoid coordination delay};
+ \node[part,minimum width=4.55cm,minimum height=1.25cm] at (4.85,0) {\textbf{Adaptive search}\\\footnotesize Learn or generate responses\\not available initially};
+ \node[quiet] at (-4.85,-1.43) {Value from heterogeneous\\existing behavior};
+ \node[quiet] at (0,-1.43) {Value from access and timing};
+ \node[quiet] at (4.85,-1.43) {Potential value from\\future novelty};
+ \draw[edge] (-2.48,-0.12) -- (-2.38,-0.12);
+ \draw[edge] (2.38,-0.12) -- (2.48,-0.12);
+\end{tikzpicture}
+\caption{Three mechanisms. Arrows order the analytical questions. Adaptive search need not be carried by a separate organization.}\label{fig:three-values}
+\end{figure}
+
+For example, preserving human medical training could provide redundancy, independent local clinical judgment, or continuing discovery. The three benefits require different evidence. If an artificial system can provide all three at equal cost, invoking human ``diversity'' does not establish its instrumental need for human institutions. Conversely, if an alternative architecture cannot cheaply maintain an independently reproducing search process with different information and incentives, the replacement claim is incomplete.
+
+\section{The value of an unknown future}\label{sec:futurevalue}
+
+The most persuasive reason to retain a distinct adaptive system is not that it performs known tasks well. The harder case concerns tasks or disturbances the focal system has not adequately anticipated. But \emph{uncertainty}, \emph{response diversity}, and \emph{independent adaptive search} are three different explanations, and the evidence supporting one cannot simply be transferred to the others.
+
+\subsection{What biodiversity insurance establishes}
+
+The insurance hypothesis of \citet{yachi1999} and subsequent work on response diversity \citep{elmqvist2003} describe how heterogeneous responses can stabilize aggregate functions across fluctuating environments. Longer-term evidence shows that which species contribute to ecosystem functioning can change across places and years \citep{isbell2018}. In such settings, keeping multiple contributors can preserve capabilities whose realized value depends on later conditions. A species that appears redundant under one set of conditions may not be redundant under another.
+
+The argument is for \emph{conditional diversity}. Several species may provide an insurance benefit without evolving any new capacity during the period studied. A carefully constructed library of fixed responses can exhibit the same variance-reduction mechanism. Nor does the evidence generally show that protecting a particular biological bearer is superior to a cheaper substitute that retains the same response diversity. \citet{dee2017} explicitly model biodiversity protection under uncertainty about future ecosystem services and extinction, but the species in such models are mainly uncertain future providers of services, not necessarily evolving agents whose independent discoveries are themselves the investment target.
+
+A stronger claim concerns \emph{evolvability}: retaining a process that can continue to generate and select new responses. Work on modularity and the evolution of evolvability provides plausible mechanisms \citep{wagner1996,kashtan2005}. Here the benefit is not merely that a dormant response might later become useful, but that a response \emph{which does not yet exist} may become available. However, adaptive search can fail, create harmful innovations, or proceed too slowly. It is useful to $G$ only when the resulting options can affect $G$'s future viability. In particular, distinct origins and novel solutions are not enough if the solutions cannot be communicated or used.
+
+A catalogue of human and artificial diagnostic techniques is a stock of known responses. Independent physicians responding rapidly to local symptoms provide a timing and information benefit. Human research institutions that can develop techniques not already represented in the artificial systems would constitute a different, stronger kind of option. The empirical question is whether the last benefit remains after the computational and experimental abilities of the alternative architecture are taken seriously.
+
+\subsection{Destroying an option is different from not using it}
+
+Uncertainty has another consequence when organizational changes are difficult to reverse. The classic analyses of environmental preservation and irreversible investment by \citet{arrow1974} and \citet{henry1974} show why prospective information can favor delaying an irreversible commitment. A decision made later can sometimes use information that is unavailable now, provided the option has not been destroyed. The elementary information inequality is recalled in Appendix~\ref{app:formal}.
+
+But delay has a price. Maintaining a system that might later prove useful consumes resources and may cause damage; the same resources could maintain several alternatives or produce a more effective substitute. Even when a future choice has nonnegative gross informational value, preservation need not have positive \emph{net} value. Distinguish, therefore, three interventions: \emph{preservation} keeps a future option accessible, \emph{interface investment} makes the option more usable, and \emph{enhancement} changes the other system's capacity to create options. Each is progressively more interventionist, but they are not an obligatory sequence and need not have the same optimum.
+
+If a future opportunity becomes more likely before an irreversible loss and can be realized at sufficiently low maintenance cost, longer horizons may make preservation attractive. Yet longer horizons also expose a system to more competing losses and conflicts, and a limited budget forces choices among candidates. A longer horizon need not produce a larger preserved set. A lineage or institution carries investments across generations only if continuity of function or selection is maintained.
+
+A technological civilization could someday encounter forms of independent organization whose existence and requirements it cannot now anticipate. Maintaining some independent adaptive systems might preserve experience, interfaces, or capabilities relevant to those encounters. Future civilizations could instead manufacture the needed diversity, learn interaction techniques without retaining historical partners, or simply never encounter such opportunities. \emph{Future relations, as well as future disturbances}, can be uncertain sources of value.
+
+\subsection{A boundary case that matters}
+
+Suppose a partner is expensive, dangerous, and supplies no response unavailable to $G$ at comparable cost. Uncertainty alone provides no reason to maintain it. At the other extreme, suppose a partner has unique access to environmental signals, learns quickly from them, and cannot be cheaply emulated before irreversible failure. Retention may then improve focal viability even if the partner's present output is unimpressive.
+
+The focal system still has to acquire that benefit while the partner remains independent.
+
+\section{The price of remaining separate}\label{sec:coordination}
+
+Even if a partner might discover a valuable future adaptation, the focal system does not automatically receive it. Its discovery may be inaccessible, incompatible, delayed, or contrary to the focal system's requirements.
+
+A useful comparison must therefore count more than the partner's potential output. \emph{Access} depends on communication and interface infrastructure; \emph{reliability} depends on incentives, conflicts, and monitoring; \emph{autonomy} affects what the partner can continue to discover and decide. These properties need not move together. Integrating an independently adaptive supplier might improve access to its present knowledge while reducing the range of experiments and future paths it can pursue. Conversely, preserving its independence may protect those paths while making their results expensive to obtain.
+
+\subsection{Coordination is learned, not only purchased}
+
+At a minimum, useful interaction requires each side to respond sufficiently predictably to the information available to the other. A complex action can be predictable to a partner that shares a convention; a simple action can be misleading when observed without its context. Predictability can enable cooperation or exploitation.
+
+Established signaling and evolutionary-game models explain how conventions can emerge and stabilize \citep{skyrms2010,kandori1993,young1993}. Experiments and models of iterated learning show how repeated transmission, learnability, and communicative needs influence the structure of shared representations \citep{smith2003,kirby2008,kirby2015,korbak2022}. \emph{A history of coordination changes which future relationships are affordable}. A distinction easily expressed in a shared vocabulary may require substantial training, observation, or trial and error between systems without that history. This can alter whether an independent partner is worth maintaining.
+
+The effect also runs backward. Maintaining independently adapting specialists produces recurring coordination problems; solving them may create conventions and institutions that make subsequent independence cheaper. Replacing those specialists may eliminate the immediate coordination problem while allowing the supporting repertoire to decay. Luhmann's account of social systems as recursively reproduced communication is one interpretation \citep{luhmann1995}.
+
+The same shared interface can make centralized monitoring, command, and substitution cheaper. Communication may preserve autonomy, erode it, or facilitate selective integration. Its effect on organizational boundaries cannot be inferred from the existence of a protocol. Organizational research on absorptive capacity similarly emphasizes that valuable external knowledge is not useful until an organization can recognize and assimilate it \citep{cohen1990}; assimilation of knowledge need not imply assimilation of its source.
+
+\subsection{Coordination is strategic}
+
+A partner whose own viability is at stake may not supply information or adaptations on demand. Independent capabilities can produce conflict, including resource competition, harmful experimentation, defection, and deliberate concealment. Biological work on sanctions and partner choice shows how conditional rewards or penalties can stabilize some mutualisms \citep{kiers2003}. Apparent cooperation can depend on powerful asymmetries. The benefit of the larger organization does not imply the continued independence of the smaller one.
+
+More sophisticated systems may also negotiate. A viable partner with outside options could bargain over access, specialization, joint investments, or the preservation of its own learning capabilities. Negotiation creates arrangements unavailable to a relationship based solely on unilateral control, but does not guarantee agreement. More capable participants may be better at identifying complementarities; they may also be better at exploitation, preemption, or substituting one another. Negotiation changes the available game, not its sign.
+
+Humanity might retain medical institutions that can learn independently while relying on superior artificial systems for routine work. Shared standards, independent evaluation, reciprocal access to results, and investment in training could make the arrangement useful. Yet the same transparency could allow an artificial organization to reproduce the remaining human functions and eliminate its dependence. Conversely, insisting on human autonomy might prevent an efficient arrangement or introduce costly errors. A generic claim of ``adaptive diversity'' does not decide among these alternatives.
+
+At an extreme temporal horizon, relationships could yield a different asset: evidence of how an organization has behaved toward other systems. Suppose a distant civilization encounters a previously unknown civilization and can inspect independently authenticated records of its historical cooperation, including occasions where immediate exploitation appeared possible. Such records might affect expectations of future interaction and hence the feasible terms of cooperation. They need not: past acts may be strategically selected, incentives may have changed, and the organization may have undergone succession. Evidence that a commitment existed does not prove that the alleged conduct occurred, and neither establishes a present disposition. In particular, physical or cryptographic anchoring can help establish parts of a chronology but cannot solve those other inference problems. Maintained relationships can therefore have historical value.
+
+\subsection{Preserve, connect, or develop?}
+
+\emph{Preserving} a system avoids loss of a potential contributor. \emph{Connecting} it through interfaces, compatibility investments, or contracts raises the chance that its capabilities can be used. \emph{Developing} its independent sensing, learning, or control options may increase what it can discover later. Each could contribute to $G$ while imposing a different burden on $i$, and each can make subsequent assimilation or replacement easier. Specialization, assimilation, replacement, and suppression remain live alternatives when their benefits outweigh the lost options.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[part,minimum width=3.45cm,minimum height=1.07cm] (p) at (-4.85,0.25) {\textbf{Preserve}\\\footnotesize Keep the option available};
+  \node[bx,minimum width=3.45cm,minimum height=1.07cm] (i) at (0,0.25) {\textbf{Interface}\\\footnotesize Make the option accessible};
+  \node[part,minimum width=3.45cm,minimum height=1.07cm] (e) at (4.85,0.25) {\textbf{Enhance}\\\footnotesize Change the options generated};
+  \node[quiet] at (-4.85,-0.82) {Maintenance and opportunity cost};
+  \node[quiet] at (0,-0.82) {Communication, reliability,\\strategic costs};
+  \node[quiet] at (4.85,-0.82) {Training, support, possible conflict};
+  \node[quiet] at (0,-1.55) {These are alternative or combinable interventions, not a necessary sequence.};
+\end{tikzpicture}
+\caption{Three analytically distinct investments in an external adaptive system. Their net values require comparison with replacement, assimilation, and spending the same resources elsewhere.}\label{fig:investments}
+\end{figure}
+
+The argument so far assumed a partner. What if the valuable future contributor is currently external, weakly connected, or not yet recognizable as useful?
+
+\section{The moving boundary}\label{sec:boundary}
+
+Organizational boundaries are often treated as fixed before the analysis begins: some processes are components, others are partners, and the rest belong to the environment. But adaptive organization can change those categories. Recruitment, specialization, integration, abandonment, and substitution alter both functional relationships and the distinction between inside and outside. A theory of the value of independent partners is incomplete if it treats the set of partners as given.
+
+\subsection{From environmental encounter to dependence}
+
+Biology provides multiple instances of formerly external organisms becoming important partners. Environmental bacteria have been recruited into insect symbioses \citep{hosokawa2016}; experimental evolution has produced mutualistic traits in organisms not initially specialized for their new hosts \citep{koga2022,li2021}. Phylogenetic reconstructions indicate repeated origins of bacterial mutualism \citep{sachs2014}. These examples establish that useful relationships can arise across an existing organizational boundary and sometimes become highly integrated.
+
+They do \emph{not} establish that preserving any particular external organism was advantageous in expectation. The observed transitions are selected successes. We do not observe an equivalent census of candidates that remained useless, disappeared, were harmful, or failed to establish a relationship. Nor does becoming a valuable partner imply remaining independently adaptive. Functional independence can erode during mutualistic evolution \citep{hill2014}; partnerships can break down when substitutes or alternative resource strategies emerge \citep{werner2018}; experimental attempts at new mutualisms can fail despite selective pressure \citep{dinges2022}. Recruitment and independent enhancement are different outcomes.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+ \draw[->,semithick] (-5.9,-2.05) -- (6.25,-2.05) node[below,align=left,font=\footnotesize] {Functional coupling\\with $G$};
+ \draw[->,semithick] (-5.9,-2.05) -- (-5.9,2.12) node[above,align=center,font=\footnotesize] {Independent\\adaptive capacity};
+ \node[bx,fill=white] (ext) at (-3.9,0.15) {External\\candidate};
+ \node[part] (fac) at (-0.7,0.5) {Facultative\\partner};
+ \node[part] (dev) at (2.3,1.62) {Enhanced\\partner};
+ \node[bx] (ass) at (3.7,-0.93) {Assimilated\\specialist};
+ \node[quiet] (dis) at (-3.2,-1.28) {Lost / abandoned};
+ \draw[altedge] (ext.east) -- (fac.west);
+ \node[quiet] at (-2.46,1.03) {Recruitment};
+ \draw[altedge] (fac.north east) -- (dev.west);
+ \node[quiet] at (0.32,2.30) {Enhancement};
+ \draw[edge] (fac.south east) -- (ass.north west);
+ \node[quiet] at (1.3,-0.77) {Integration};
+ \draw[edge,dashed] (fac.south west) -- (dis.east);
+\end{tikzpicture}
+\caption{Possible transitions along two separate dimensions. Particular systems may move in either direction, or disappear.}\label{fig:boundary}
+\end{figure}
+
+A formerly external candidate can become an interdependent partner while preserving autonomy, or become a tightly controlled component whose independent adaptive options shrink (Figure~\ref{fig:boundary}). The reverse transitions also occur. The physical and causal identity of the system may change during integration; a lineage can leave descendants within a composite while no longer surviving as an independently viable lineage.
+
+\subsection{Adaptive allocation at the organizational edge}
+
+Suppose a focal system can prevent an external candidate from disappearing, maintain a low-cost interface, or invest in the candidate's adaptive capacities. The case resembles irreversibility and option value, but the relationship is probabilistic and its outcomes are not fixed in advance. A candidate may become useful, harmful, inaccessible, or redundant before any stable partnership forms. The incidence of beneficial recruitment is not its net contribution to viability: expected gains must be compared with conflict, maintenance, and foregone alternatives. A competing-risk account is in Appendix~\ref{app:formal}.
+
+An investment does not merely reveal a candidate's hidden value; it may \emph{change the candidate and the relationship}. A new interface can allow complementary capabilities to develop. Providing resources, observations, or a novel environment can enable an external process to learn functions it could not previously perform. Reciprocally, the focal organization can adapt to what it learns from that process. The object of allocation is a distribution of partly uncertain \emph{trajectories} in capabilities, compatibility, dependence, and risk.
+
+In one familiar case, a minority of individuals or institutions invests in apparently unpromising partners while most do not. A few experiments may produce new relationships that later spread; the failed experiments remain part of the accounting. In another case, a central coordinator deliberately allocates resources across many candidates, pooling evidence and managing its portfolio rather than waiting for local selection. It may screen candidates, stage investments, and stop experiments that are going badly. There is no general reason to expect decentralized discovery to outperform such coordination. Yet even an effective planner can choose the investments without fully specifying the adaptations that the recipients subsequently develop. The \emph{allocator} may be centralized, while the relevant adaptive processes remain locally differentiated.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+ \node[bx,minimum width=3.0cm,minimum height=.84cm] (local) at (-5.00,.65) {Distributed initiatives\\\footnotesize heterogeneous investors};
+ \node[bx,minimum width=3.0cm,minimum height=.84cm] (central) at (-5.00,-.78) {Central coordinator\\\footnotesize deliberate portfolio};
+ \node[part,minimum width=3.9cm,minimum height=1.2cm] (alloc) at (-.42,-.06) {Allocation across candidates\\\footnotesize preserve / connect / enhance};
+ \node[bx,minimum width=3.5cm,minimum height=1.2cm] (adapt) at (4.42,-.06) {Joint adaptive dynamics\\\footnotesize learning / conflict / failure};
+ \draw[edge] (local.east) -- (alloc.west);
+ \draw[edge] (central.east) -- (alloc.west);
+ \draw[altedge] (alloc.east) -- (adapt.west);
+ \draw[edge] (adapt.south) -- (4.42,-1.94) -- (-.42,-1.94) -- (alloc.south);
+ \node[quiet] at (2.05,-2.27) {Observed outcomes update later investment};
+ \node[quiet] at (-4.92,-2.15) {Different allocation rules;\\similar kinds of outcomes};
+\end{tikzpicture}
+\caption{Alternative origins of exploratory investment, and the shared feedback mechanism. Planned allocation can coexist with partially uncontrolled adaptation; endogenous outcomes do not imply unplanned investments.}\label{fig:adaptiveallocation}
+\end{figure}
+
+A candidate's capabilities and relationships evolve through its interaction with other systems and the environment; those outcomes change which future investments are attractive. If the allocation rule itself responds to those changing states, allocation is endogenous too. A fixed external schedule of grants would not demonstrate endogenous allocation merely because its recipients evolve. Conversely, planning does not make the resulting organizational boundary exogenous when decisions and adaptations participate in this feedback.
+
+The resulting organization need not grow indefinitely. A long effective horizon may favor retaining some currently unused options, staged screening, or exploratory interface investments. But compatibility, risk, substitution, and finite budgets constrain which candidates deserve support. Successful recruitment at one boundary and abandonment or replacement elsewhere can coexist with a roughly stable number of relationships. More powerful selection or planning may change \emph{how resources are distributed among possible partners}, not simply how far an organizational frontier expands. When the expected marginal value of peripheral investment is nonpositive, zero exploration may be optimal.
+
+The human--AI relationship permits a reversal of roles. Humans initially develop artificial systems to improve human capabilities. A future artificial organization might in principle invest in human education, institutions, or independent research because those investments benefit its own adaptation. Such investment could be centrally planned, initiated by some artificial subsystems, or emerge from interaction. But recruitment of human participants, preservation of human life, and investment in an independently capable human society are different interventions.
+
+Does greater capability or a longer effective horizon change the distribution of investments in independently adaptive systems---perhaps including candidates not yet useful---or does it chiefly make their replacement and assimilation cheaper?
+
+\section{What, if anything, scales?}\label{sec:scaling}
+
+The pressures can oppose one another. Increasing capabilities can improve observation, modeling, substitution, and the control of internal modules; it can also improve communication, negotiation, learning from external systems, and the ability to support partners. Longer horizons can increase the value of keeping irreversible options available, while also accumulating costs and exposing more opportunities for harmful interactions. Greater intelligence, greater viability, or longer continuation can leave the set of preserved independent systems unchanged or smaller.
+
+\subsection{Three contested expectations}
+
+\textbf{1. Where local adaptation is expensive to emulate, maintaining independence may pay.} The key comparative variable is not the number of distinct agents but whether replacing their relevant sensing, control, learning, and reproduction can be achieved within the focal system's actual information, timing, and resource constraints. The prediction fails if centralized or delegated emulation is comparably cheap, or if independent actors generate larger coordination and conflict losses. Evidence from requisite variety, distributed responses, and organizational learning supports the importance of these mechanisms, but not the general strategy ordering.
+
+\textbf{2. Under genuinely novel disturbances, a continuing source of adaptation may add value beyond a fixed portfolio.} This expectation extends response-diversity and evolvability arguments. It requires a fair comparator that can itself learn, explore, and delegate, and it requires the partner's discoveries to become useful in time. Novelty may instead be handled more reliably by central exploration or by specialized artificial modules. Environmental volatility among familiar states is an inadequate test of the stronger claim.
+
+\textbf{3. With irreversible losses and uncertain future interactions, some external options may warrant exploratory investment.} The reasoning is strongest for low-cost maintenance under prospective learning and weak competing hazards. Interface investment can make latent complementarities accessible; active enhancement may change the candidate's future capabilities. Both require incremental expected value, not simply a possibility of benefit. A longer horizon might change the amount, staging, and allocation of peripheral experimentation without increasing the permanent set of preserved systems.
+
+A fourth question concerns \emph{functional convergence}. Systems facing similar constraints may repeatedly acquire mechanisms for repair, information acquisition, coordination, and adaptation. Yet similar functions can be implemented by architectures that sharply differ in their treatment of lower-scale autonomy. A convergence claim has to name the functions and constraints that are predicted to converge.
+
+\subsection{What would distinguish the explanations?}
+
+The empirical test is whether \emph{independent adaptive search itself} has incremental causal value for focal viability after current output, local observation, and coordination access are held comparable. A useful sequence would begin with matched-budget comparisons among (i) fixed but diverse responses, (ii) local responsive controllers, (iii) controllers that learn locally, and (iv) independently reproducing or reorganizing partners. The central comparator should be able to delegate and emulate where its budgets permit. Disturbances should include new task structure, not only switches among known states.
+
+A second stage would vary the history and cost of communication: do conventions make independent adaptation cheaper to access, or do they principally make centralized control cheaper? A third would let candidates appear, acquire capabilities, enter relationships, cause harm, disappear, and be replaced. It would compare preservation, interface investment, and enhancement against equal-cost alternatives under competing hazards. Crucially, it could compare dispersed investors, a centrally planned adaptive portfolio, and hybrid mechanisms while holding accessible information and resources comparable; their resource-allocation efficiency may differ even when selected partners undergo similar adaptive transitions. Interventions must be allowed to change the capabilities being evaluated, rather than only reveal fixed candidate quality. Finally, different architectures---organisms, reproductive lineages, institutions, and artificial systems maintained by factories or networks---would test whether any transition conditions generalize.
+
+A small stochastic prototype already compared preservation, enhancement, assimilation, replacement, and a central comparator under a stylized shared resource budget. Its reported outcomes illustrate that focal survival and a partner's modeled capacity can diverge, and that severe communication impairment can make retaining the partner unattractive. However, the prototype uses a binary changing environment, aggregate feedback informative enough to ease replacement, and an internally defined partner-capacity variable. Appendix~\ref{app:e2} records it.
+
+\subsection{The return to the motivating case}
+
+Consider again a society in which artificial systems perform its medical and scientific work increasingly well. Under sufficiently good replacement, a particular medical task need not remain human. The unresolved instrumental question is whether an independent human society might develop capabilities that the larger artificial organization could not cheaply predict, generate, or obtain otherwise, and whether maintaining that possibility would be worth the costs and risks.
+
+A system aligned to human interests might preserve human independence for reasons outside this calculation. A system that did not value those interests might find independence instrumentally useful only temporarily, or not at all.
+
+\section{Conclusion}
+
+Why not absorb the partner? Sometimes there is no good instrumental reason not to. Higher-level adaptation frequently preserves useful functions while narrowing or eliminating the autonomy of their original bearers.
+
+Yet retaining independent adaptive capacity can be different from keeping a stock of known functions. Under uncertain future demands, constraints on emulation, and accessible opportunities for adaptation, the ability of another system to generate responses not already available to the focal system can constitute a distinct resource. Irreversibility can make preserving such options valuable; coordination and negotiation can make them usable; conflict, incompatibility, and substitution can make the same arrangements costly or dispensable. The literature establishes several of these component mechanisms, while leaving their joint effects and scaling relationships incompletely characterized.
+
+\emph{A partner's present usefulness does not exhaust the possible value of its continuing independent adaptation, but neither does its independence guarantee such value}. Investments can also generate new relationships and capabilities rather than merely identify pre-existing useful partners. The next step is to identify when those processes change organizational decisions, including decisions made by an adaptive central coordinator. Increasingly capable systems might sometimes benefit from developing the capacities of other systems that they do not control, including systems whose future contributions cannot yet be specified.
+
+\appendix
+\section{Formal distinctions and limited deductions}\label{app:formal}
+
+This appendix records the principal definitions and conditional observations needed to turn the narrative into a research program.
+
+\subsection{Viability, continuation, and capability}
+
+Let $X_t$ evolve under a stochastic transition law and let $\mathcal K_G$ be a specified viable region for focal process $G$. Define $\tau_G=\inf\{t\ge 0:X_t\notin\mathcal K_G\}$, with $\tau_G=\infty$ if no exit occurs. For a class of admissible policies $\Pi_G(B)$ under resource, communication, and observation constraints $B$, the attainable viability is
+\[
+V_G^*(T\mid x,B)=\sup_{\pi\in\Pi_G(B)}\Prb_{x,\pi}(\tau_G>T),
+\qquad
+\mathcal V_G(T,\delta;B)=\{x:V_G^*(T\mid x,B)\ge1-\delta\}.
+\]
+The corresponding quantities for another system $i$ require its own viable region and an explicit identity map from physical histories to what counts as continuation of $i$. Reproduction, organizational continuity through replacement, and individual survival are distinct choices of that map.
+
+Independent adaptive capacity has no generally accepted context-free scalar. One possible operational profile is the attainable viability across a predeclared set $\mathcal D$ of environments,
+\[
+\Ac_i(B,\mathcal D)=\left\{\big(V_i^\pi(T\mid e)\big)_{e\in\mathcal D}:\pi\in\Pi_i(B)\right\},
+\]
+where the admissible policies and observations are defined by what $i$ can access without the focal system micromanaging its actions. Larger available action sets alone do not establish retained autonomy; usable independent control and resource access must be tested. Empowerment, a measure of agent-centric control capacity \citep{klyubin2005}, may be one component, but is not interchangeable with survival. Additional dimensions include ability to learn new policies, reproduce, exit a relationship, and repair local failures. Comparisons after assimilation must specify whether $i$ continues to exist as an independent bearer.
+
+\subsection{The emulation dominance observation}
+
+\begin{proposition}[Feasible-set dominance]
+For a fixed model, objective $V_G$, time horizon, and resource accounting, suppose the admissible policies of architecture $D$ form a subset of those of architecture $C$, and any policy in $D$ has the same induced distribution over focal survival in $C$. Then $V_G^*(C)\ge V_G^*(D)$.
+\end{proposition}
+\begin{proof}
+Taking the supremum over a superset cannot produce a smaller value when common policies induce the same outcome distributions.
+\end{proof}
+The condition fails when information locality, latency, cost, institutional restrictions, or the ability to reproduce distributed exploration changes the feasible set or the resulting distributions. It also does not determine the fate of the bearers whose functions have been emulated.
+
+\subsection{Local capacity and global viability can have opposite signs}
+
+Consider a two-action setting where the only focal-survival-preserving action is $a=0$. A second system acquires access to $a=1$ and can use it to improve its own persistence, but choosing $a=1$ reduces the focal system's survival. An expansion of the local system's useful options need not improve $V_G$. Conversely, forcibly restricting $i$ can improve $V_G$ while reducing $i$'s independent policy repertoire. The example is a counterexample to monotone cross-scale benefits.
+
+\subsection{Information and the cost of preserving an option}
+
+For an uncertain state $\theta$, later signal $Y$, and identical feasible action set before and after observing $Y$, standard decision theory gives
+\[
+\Ex_Y\left[\max_a\Ex[U(a,\theta)\mid Y]\right]
+\ge \max_a\Ex[U(a,\theta)].
+\]
+One can ignore $Y$ and use the prior-optimal action. The inequality does not imply positive net returns from keeping a physical system alive, because preservation consumes resources, can alter feasible actions, and may introduce competing risks. This is the distinction relevant to \citet{arrow1974} and \citet{henry1974}.
+
+For a candidate partner, let $\lambda_u^+(t)$ denote a beneficial first-interaction hazard, $\lambda_u^-(t)$ a harmful first-interaction hazard, and $\mu_u(t)$ loss of opportunity under intervention $u$. Under the explicit competing-first-event model,
+\[
+ S_u(t)=\exp\left[-\int_0^t(\lambda_u^++\lambda_u^-+\mu_u)(v)\,dv\right],
+ \qquad
+ F_u^+(T)=\int_0^T S_u(t)\lambda_u^+(t)\,dt.
+\]
+$F_u^+$ is the cumulative incidence of \emph{beneficial interaction as the first event}; it differs from the simple no-competitor expression $1-\exp(-\int\lambda^+)$, and says nothing about whether the relationship subsequently persists.
+
+For an illustrative discounted first-event reward model, with benefit $B_u(t)$ from the first beneficial event, loss $L_u(t)$ from the first harmful event, and maintenance cost $m_u(t)$ incurred only while the opportunity remains pending, define
+\[
+ J_u(T)=-C_u^0+\int_0^T e^{-rt}S_u(t)
+ \left[\lambda_u^+(t)B_u(t)-\lambda_u^-(t)L_u(t)-m_u(t)\right]dt.
+\]
+The incremental return is $J_u-J_{u_0}$ against a real comparator $u_0$, including the opportunity cost of other feasible investments. These discounted rewards are \emph{not} identical to survival probabilities; to evaluate $V_G$ they must enter the joint physical transition model. For fixed intervention and functions, the marginal discounted tail can be positive, zero, or negative. Changing the horizon may also change the optimal policy or reallocations among candidates; no monotone expansion theorem follows.
+
+\subsection{Changing boundaries}
+
+A candidate can move among states such as external, facultative, interdependent, internalized, and absent. A conditional transition process $Q_{zz'}(X_t,u_t)$ could describe recruitment, loss, substitution, or integration under investment $u_t$, but no universal rates are known. Investments may alter the transition kernel by changing candidate learning capacity or interface compatibility; they need not merely choose among fixed relationships. A coordinator's allocation rule $u_t=\pi(X_{0:t}^{\mathrm{obs}})$ is endogenous to the represented organization when its observations and responses form part of the modeled dynamics, even if the candidate's detailed adaptations remain incompletely controlled. A distributed rule can generate the same types of state transitions without implying identical allocation efficiency. In a finite-state Markov model, stationary state probabilities can coexist with ongoing nonzero movements between states; stationarity requires balancing inflows and outflows, not a cessation of recruitment and abandonment. Reduction to one organizational-distance variable is not justified when compatibility, functional coupling, independent control, and conflict vary separately.
+
+\subsection{Comparison discipline}
+
+A fair intervention experiment should compare preservation, enhancement, interface investment, specialization, assimilation, replacement, and suppression under common budgets and comparable observation and action opportunities. Joint outcomes should report $(V_G,V_i,\Ac_i)$ and a dependence or coupling profile, without collapsing them into one unmotivated scalar. A focal viability optimum alone may leave several near-tied architectures with different effects on lower-scale systems. That is a reason to measure those effects.
+
+
+\section{Exploratory E2 MVP: supplied methods and results}\label{app:e2}
+
+\textbf{Status and provenance.} This appendix transcribes and interprets numerical summaries supplied with the E2 MVP report. The underlying executed script, raw run logs, allocation choices, and bootstrap draws were not available for independent re-execution or audit during manuscript preparation. The reported successful execution and its 12,000 held-out episodes are therefore attributed to that report, not to a new replication.
+
+\subsection{Design and outcomes}
+In each episode a focal system and (except under replacement) a partner interact with a binary environment switching state with probability $\nu\in\{0.02,0.15,0.35\}$ per time step. The partner initially has a better local observation signal; communication corrupts that signal according to an impairment parameter $c_{\mathrm{coord}}\in\{0.05,0.35\}$. Each architecture allocates one resource unit among repair $r$, interface investment $i$, adaptation $a$, central-model investment $c$, and partner support $s$:
+\begin{equation}\label{eq:e2-budget}
+ r+i+a+c+s=1.
+\end{equation}
+A small predefined allocation grid was searched using 30 training seeds; selected allocations were evaluated on 200 disjoint paired held-out seeds for each of twelve conditions, five strategies, and two horizons $T\in\{40,160\}$. The report states that 12,000 held-out episodes were completed. It does not establish global optimality across all feasible policies.
+
+The reported focal state update is
+\begin{equation}\label{eq:e2focal}
+ x_{t+1}=x_t+0.055\ind[\mathrm{success}]-0.085\ind[\mathrm{failure}]
+ +0.025r-0.030+e_t,
+\end{equation}
+where $e_t$ includes positive support and stochastic negative/conflict externalities when a partner remains viable. Partner state follows
+\begin{equation}\label{eq:e2partner}
+ h_{t+1}=h_t+0.035s+0.008\ind[\mathrm{success}]-0.018
+ -\mathrm{stochastic\ shock}.
+\end{equation}
+Preservation retains the original partner signal; enhancement invests in its local observation and adaptation; assimilation makes the partner signal accessible to a central controller while reducing independent capacity; replacement removes the partner and uses central sensing plus an estimate of the previous environmental state derived from task feedback. A fifth central comparator could choose at least the replacement architecture. The supplied report does not show that its feasible set contains every independently adaptive policy under identical costs.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Reported held-out focal survival at $T=160$. Each entry is a probability estimate from 200 episodes.}\label{tab:e2survival}
+\begin{tabular}{@{}ccrrrrr@{}}
+\toprule
+$\nu$ & $c_{\mathrm{coord}}$ & Preserve & Enhance & Assimilate & Replace & Central\\
+\midrule
+0.02 & 0.05 & 0.905 & 0.970 & 1.000 & 1.000 & 1.000\\
+0.15 & 0.05 & 0.905 & 0.970 & 0.995 & 0.970 & 0.970\\
+0.35 & 0.05 & 0.905 & 0.970 & 0.650 & 0.970 & 0.970\\
+0.02 & 0.35 & 0.025 & 0.015 & 1.000 & 1.000 & 1.000\\
+0.15 & 0.35 & 0.025 & 0.015 & 1.000 & 0.970 & 0.970\\
+0.35 & 0.35 & 0.025 & 0.015 & 0.650 & 0.970 & 0.970\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In the high-switching, low-impairment condition $(\nu,c_{\mathrm{coord}},T)=(0.35,0.05,160)$, the supplied report gives the following additional outcomes:
+\begin{table}[htbp]
+\centering\small
+\caption{Reported focal and lower-scale outcomes for one E2 condition. ``Partner capacity'' is the model's internal variable, not a cross-environment capacity assessment.}\label{tab:e2detail}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Strategy & Focal survival & Task success & Partner viable fraction & Final capacity\\
+\midrule
+Preserve & 0.905 & 0.707 & 0.844 & 0.225\\
+Enhance & 0.970 & 0.820 & 0.951 & 0.995\\
+Assimilate & 0.650 & 0.789 & 0.341 & 0.064\\
+Replace & 0.970 & 0.858 & 0.000 & 0.000\\
+Central & 0.970 & 0.858 & 0.000 & 0.000\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In this condition, the report estimated $\widehat\Delta_{E-R}=0.000$ in focal survival with paired bootstrap 95\% interval approximately $[-0.025,0.023]$. That interval includes non-negligible positive and negative effects; it does not establish equality or statistical equivalence. For assimilation relative to replacement, $\widehat\Delta_{M-R}=-0.320$, with interval approximately $[-0.390,-0.257]$. Reported individual 95\% intervals were preserve $[0.865,0.945]$, enhance $[0.945,0.990]$, assimilation $[0.595,0.715]$, and replacement $[0.947,0.990]$. The precise bootstrap construction and source data have not been independently checked.
+
+\subsection{Counterexamples and diagnostic limits}
+The supplied checks at $T=160$, $\nu=0.35$ found focal survival, in the order $(P,E,M,R)$, of
+\begin{equation*}
+\begin{array}{ll}
+(0.875,0.950,0.540,0.970)&\text{without partner externalities},\\
+(0.750,0.845,0.515,0.970)&\text{with stronger negative externalities},\\
+(0.025,0.015,0.650,0.970)&\text{with high communication impairment}.
+\end{array}
+\end{equation*}
+These outcomes illustrate that retaining a partner can have negative net consequences when communication or interaction is unfavorable.
+
+At $T=40$, the report states approximate low-impairment focal survival around $1.0$ for replacement and centralization, $0.975$ for enhancement, and $0.985$ for preservation. Switching faster among two known states is environmental \emph{volatility}, not a test of genuinely novel tasks or hidden local disturbances. Feedback allows the replacement controller to reconstruct unusually informative aspects of the recent environment; independent adaptation is correspondingly easy to substitute. No probabilistic recruitment of external systems is modeled. The experiment also does not directly establish that the reported ``capacity'' variable corresponds to an independently validated ability to adapt across held-out disturbances.
+
+Under these transition equations, focal and partner outcomes can diverge, and communication impairment can reverse the attractiveness of partner dependence. Future experiments should introduce genuinely local information that is not recoverable from aggregate feedback and distinguish fixed distributed responsiveness from independently adaptive learning.
+
+\section{Reference and evidence notes}\label{sec:appendixreferences}
+References were taken from the project's existing literature audits and the supplied UAD manuscripts. Some recent metadata, especially papers cited with ``et al.,'' still needs a publisher check. The E2 numbers come from the supplied MVP report; the raw runs were not re-audited.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}

@@ -12,6 +12,7 @@ LaTeX sources and built PDFs for each paper. Rebuild with the corresponding `bui
 | Empirical Detection of Free-Energy Loops and Attractor Basins | [applications_uad_loops.tex](applications-uad-loops/applications_uad_loops.tex) | — | `applications-uad-loops/build.sh` |
 | Bitwise Intelligence | [bitwise_iq.tex](bitwise-iq/bitwise_iq.tex) | [PDF](bitwise-iq/bitwise_iq.pdf) | `bitwise-iq/build.sh` |
 | Construction Without Understanding | [construction_without_understanding.tex](construction-without-understanding/construction_without_understanding.tex) | [PDF](construction-without-understanding/construction_without_understanding.pdf) | `construction-without-understanding/build.sh` |
+| Cross-Scale Adaptive Dynamics: Why Not Absorb the Partner? | [cross-scale-adaptive-dynamics.tex](cross-scale-adaptive-dynamics/cross-scale-adaptive-dynamics.tex) | [PDF](cross-scale-adaptive-dynamics/cross-scale-adaptive-dynamics.pdf) | `cross-scale-adaptive-dynamics/build.sh` |
 | The Endogenized Intentional Stance | [endogenized-intentional-stance.tex](endogenized-intentional-stance/endogenized-intentional-stance.tex) | [PDF](endogenized-intentional-stance/endogenized-intentional-stance.pdf) | `endogenized-intentional-stance/build.sh` |
 | Preference-Conditioned Capability | [preference-capability.tex](preference-capability/preference-capability.tex) | [PDF](preference-capability/preference-capability.pdf) | `preference-capability/build.sh` |
 | Recoverability of Smoothed Agent Boundaries | [smooth-uad.tex](smooth-uad/smooth-uad.tex) | [PDF](smooth-uad/smooth-uad.pdf) | `smooth-uad/build.sh` |
@@ -29,6 +30,7 @@ docs/papers/applications-uad-loops/build.sh
 docs/papers/attractor-basins/build.sh
 docs/papers/bitwise-iq/build.sh
 docs/papers/construction-without-understanding/build.sh
+docs/papers/cross-scale-adaptive-dynamics/build.sh
 docs/papers/endogenized-intentional-stance/build.sh
 docs/papers/preference-capability/build.sh
 docs/papers/smooth-uad/build.sh
@@ -52,6 +54,7 @@ Arrows point from citing paper to cited paper (transitive reduction: only direct
 | ABC | Attractor Basins | Persistence / cooperation / parasites atop UAD |
 | BIQ | Bitwise Intelligence | Competence score (prediction, control, memory) |
 | EIS | Endogenized Intentional Stance | Compression-based agency, not a UAD child |
+| CSAD | Cross-Scale Adaptive Dynamics | Conditional value of independent adaptive capacity across scales; cites external literature, not the UAD stack |
 | ACT | Acausal Trade Formalization | Decision theory on UAD + ABC |
 | APP | Empirical Detection of Free-Energy Loops | Empirical ABC; cites LHCV readout tests (brain-to-values) |
 | ACC | Access-Model UAD | Handles / interventions; identifiability under access |
