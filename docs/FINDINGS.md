@@ -229,3 +229,37 @@ where attribution is impossible, while introducing other processes whose
 query choices predictably reduce the remaining set of possible rules.
 The aim would be to detect this functional difference without supplying the
 rule family, variable roles or information objective to inference.
+
+## Selection of informative queries
+
+Step 4c makes the value of the second query depend on the first answer.
+The first answer identifies which of two queries reveals an independent
+hidden bit. Every policy makes two acquisition queries per episode. The
+observer estimates the second answer's contribution to forecasting a later
+outcome conditional on the first answer, the chosen query and the later input.
+It learns which query to favor on the first half of each trace and measures
+how often the process selects it on the second half.
+
+With the channels supplied, the informative, independent and uninformative
+policies chose the more informative query in 89.9%, 49.6% and 10.2% of
+episodes, respectively, averaged over scored runs. Their later prediction
+accuracies were 94.9%, 74.4% and 55.0%. The informative and uninformative
+policies changed their query frequencies by roughly 80 percentage points
+between first-answer branches. The forecasting measure distinguishes them
+because their choices expose different amounts of information.
+
+With shuffled bits alone, the observer scored all 20 informative runs and
+all 20 independent runs, recovering the correct channels and alignment.
+It abstained on all 20 uninformative runs because it could not establish the
+prediction–answer correspondence. With known channels it scored 18 of those
+runs, so the uninformative scores summarize those 18. The distinction between
+the two response-dependent policies still depends on supplied channels.
+An abstention supplies no estimate of the query policy.
+
+These results establish a behavioral signature of selecting informative
+queries in this simulator. The traces leave open whether the process learned
+the selection rule, followed a supplied rule, or represented the value of
+information. The estimator relies on periodic episodes, directly comparable
+bits, a two-query acquisition phase and repeated observations of both choices
+within each branch. The bench provides that overlap by occasionally choosing
+against the policy's preference. [Protocol and full results](EXPERIMENTS.md#selection-of-informative-queries)
