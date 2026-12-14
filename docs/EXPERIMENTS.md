@@ -1992,3 +1992,129 @@ no depth-three API replay candidate to test. These are fresh seeds of
 known mechanisms. A fused computation or shorter representation could
 break the depth criterion. See [identifiability](../uad_renewal/IDENTIFIABILITY.md)
 for how software provenance can narrow the remaining ambiguity.
+
+## Software execution and scaling
+
+2026-12-14. From repository root, fresh output directories. Plotting
+requires Matplotlib. The runner uses Linux peak RSS in KiB converted to MiB.
+
+```sh
+export OPENBLAS_NUM_THREADS=1 PYTHONPATH=uad_renewal/src:agency_detect/src
+python uad_renewal/scripts/run_vm.py
+python uad_renewal/scripts/run_vm.py --index-check --out results/renewal/vm_index
+python uad_renewal/scripts/plot_vm.py
+python -m unittest discover -s uad_renewal/tests
+```
+
+The two runs write 384 and 60 rows respectively to runs.jsonl. Each case
+uses a fresh spawned worker, one at a time within a sweep. Search times
+exclude execution, worker startup and scoring. RSS covers the whole worker
+including Python and NumPy. Times are local wall-clock medians, sensitive
+to concurrent load. Samples within a job are vectorized repetitions of a
+fixed instruction sequence. Jobs interleave in stages, without scheduling
+contention. The benchmark measures discovery cost on wide traces.
+
+### Execution contract
+
+A private service has two independent random bits per invocation. A binary
+input determines which bit matters. The selective program queries that
+address with probability .85, retrieves a bit, and combines it by XOR with
+a later input. A separate computation evaluates the requested bit under the
+same mask. Compact, cached and layered variants use zero, two and four
+extra register copies. Controls use uniform or biased independent queries,
+a private-table bypass with matching output, an independent archive, or
+an independent output. Only selective acquisition plus actual reply reuse
+counts as a positive. Epistemic necessity is outside this evaluation.
+
+Machine.step executes Python operators and records the registers passed
+as arguments. Private table lookups and randomness inside operators are
+opaque. A passed argument may be ignored. The observer sees synchronized
+register arrays in execution order with shuffled IDs and independent binary
+recodings. Only the traced observer receives operand IDs. Neither receives
+task labels. Alignment is assumed here, without estimating a clock.
+
+### Multiple depths and representations
+
+The signal baseline uses the existing BIC graph, six-pair shortlist and
+one winning pattern per view. Use minimum predictive depths 1, 2 and 3
+on all registers and on a representation merging exact or inverted training
+copies into the earliest register. Train on half the executions, require a
+held-out selection excess above .05 and an exact binary hypergeometric
+upper tail ≤ .01/6. Compare the union of distinct early triples (input,
+query, reply) with the evaluator's expected triples. The test addresses
+selection under exchangeability. It cannot certify the meaning of the triple.
+
+At 1,024 executions, seeds 5301–5320, fine depth three recovered 0/20
+compact and 40/40 longer targets. Fine and coarse depth two each recovered
+60/60. Fine depth one returned a different triple in every positive case.
+The union consequently added 60 wrong triples alongside the 60 correct
+ones. Fine depth two flagged all prior, replay and recorder controls.
+Coarse depth two still flagged every prior but no replay or recorder
+controls. Neither representation flagged random or biased policies.
+These comparisons are exploratory. Choosing coarse depth two from these
+results needs independent validation.
+
+### Operand search
+
+The traced observer uses a narrower hypothesis. Find binary joins, follow
+the earlier argument backwards through unary copies or inversions, then
+look for a unary reply with a query and earlier input upstream. Search
+later consumers of the other join argument for a related outcome.
+This contracts equivalent copies while retaining the original reply-to-join
+depth (1, 3 or 5). Require training agreement or inverse agreement ≥ .6,
+four examples in each input-query cell and ≥ .1 bit difference between
+queries in each input's conditional reply/outcome information given the
+later argument. Test the learned preference with the same held-out margin
+and .01 divided by the number of training survivors. Score all six
+registers exactly, including the later input, prediction and outcome.
+This template can miss other interfaces, unobserved operators and different
+arities. Matching on operands does not establish semantic dependence.
+
+One of each program, separate later inputs, seeds 5101–5120. No wrong paths
+in this sweep. Each row has 60 positive and 100 control jobs.
+
+| Executions per job | Correct /60 | Median search ms |
+|---:|---:|---:|
+| 64 | 2 | .36 |
+| 128 | 34 | .50 |
+| 256 | 57 | .59 |
+| 512 | 60 | .66 |
+| 1,024 | 60 | .70 |
+| 4,096 | 60 | 1.53 |
+| 16,384 | 60 | 3.60 |
+
+At 1,024 executions and 1/2/4/8 jobs (first programs in MODES, seeds
+5401–5403), signal medians were 9.66/31.90/234.15/1253.80 ms and traced
+medians .30/.45/.61/.68 ms. Signal triple recovery was 3/3, 5/6, 4/9,
+2/9 versus all paths with traced search. Dense parent enumeration can
+consider cubic numbers of register triples, and one winner per view caps
+recall. The traced method has extra information and a narrower search.
+
+### Width and shared inputs
+
+Repeat the eight-job mix at 1,024 executions. Separate inputs use seeds
+5201–5205. The initial shared-input run reached 305.84 ms at 256 jobs.
+The two shared columns below are a paired follow-up on seeds 5501–5505.
+Indexed search requires a binary outcome directly using both the early
+input and the later mask. It indexes these joins by their unordered operand
+pair. This assumption excludes equivalent outcomes computed via aliases.
+
+| Jobs | Separate ms | Shared ms | Shared indexed ms | Shared candidates | Indexed candidates |
+|---:|---:|---:|---:|---:|---:|
+| 8 | .71 | 1.08 | .74 | 60 | 5 |
+| 16 | 1.26 | 2.39 | 1.29 | 235 | 10 |
+| 32 | 2.33 | 6.89 | 2.20 | 930 | 20 |
+| 64 | 5.04 | 21.85 | 4.21 | 3,700 | 40 |
+| 128 | 8.79 | 81.03 | 8.52 | 14,760 | 80 |
+| 256 | 16.16 | 317.48 | 15.78 | 58,960 | 160 |
+
+All width cases recovered every target with zero wrong paths. At 256 jobs
+the indexed and broad shared runs each recovered 480/480. Search ranges
+were 15.07–19.97 and 303.37–341.68 ms. Median VM execution times were
+29.95 and 32.53 ms. Median peak RSS was 38.0 and 37.8 MiB respectively,
+versus 26.4 MiB at eight jobs. Separate inputs reached 2,048 registers
+and 39.4 MiB. Shared input fan-out gives quadratic candidate growth in
+this family. The indexed version has linear candidate growth because
+the second operand discriminates jobs. Repeated pairs could restore
+quadratic growth. The VM shares no other resources or hidden state across
+jobs. The observed sample threshold depends on the clean, strong signal.

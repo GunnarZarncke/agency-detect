@@ -368,3 +368,10 @@ with a stable period, aligned start, idle zero and categories 1–3. No telemetr
 or channel labels are required. The optional relay and depth assumptions
 restrict the candidate set. See [identifiability](IDENTIFIABILITY.md) for what
 can be inferred from software traces.
+
+### Software scaling
+
+[VM experiments](../docs/EXPERIMENTS.md#software-execution-and-scaling)
+compare signal search across six representations with a separate observer
+using recorded operands. The interpreter executes batched binary programs.
+The observers receive no job IDs, policy labels or experiment flags.

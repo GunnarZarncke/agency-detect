@@ -332,3 +332,8 @@ distinct limitations of the observational signature.
 Added predictive graph search over recoded pulse trains, independent
 validation of the frequency-preserving selection test and a fresh-seed
 comparison of predictive path depths.
+
+## 2026-12-14 — Software execution and scaling
+
+Added an operand-recording register machine, multiscale signal baseline,
+traced search and paired scaling experiments for shared inputs.
