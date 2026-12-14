@@ -295,3 +295,8 @@ activity visibility conditions and isolated matched trials under reference/.
 
 Separated structure, function and scoring in uad_renewal. Added six selectors,
 a shared predictive readout, and calibration across held-out seeds.
+
+## 2026-12-13 — Second-order recovery
+
+Added motif-independent observational recovery forecasts with passive, stable,
+hidden-switch and observationally equivalent common-cause controls.

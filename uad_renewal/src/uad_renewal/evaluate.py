@@ -23,3 +23,12 @@ def compare(scores, graph, functions, truth):
     ap = float(average_precision_score(labels, strength)) if any(labels) else None
     return dict(ap=ap, direct=[len(expected & found), len(found - expected),
                                len(expected - found)], **score(functions, truth))
+
+
+def score_recovery(result, truth):
+    found = set(map(tuple, result["selected"]))
+    scores = {}
+    for key in ("predictive", "causal"):
+        expected = set(map(tuple, truth[key]))
+        scores[key] = [len(found & expected), len(found - expected), len(expected - found)]
+    return scores

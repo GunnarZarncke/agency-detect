@@ -1542,3 +1542,32 @@ for all selectors, under a functional prior matched to the single positive
 topology. Group membership is a coarse substitute for direct connectivity.
 Three seeds and shared simulator equations do not establish that the small
 differences in forecast skill will generalize.
+
+## Maintained predictive relationships
+
+[Protocol and commands](../uad_renewal/README.md#step-3--maintained-predictive-relationships).
+Each row uses the same 20 seeds (3–22) per world, 65,536 samples each.
+We first used a horizon of twice the window, then explored fixed horizon 64
+on the same traces. The default is width 32, horizon 64.
+
+| Width | Detections at twice width | Detections at fixed horizon 64 |
+|---:|---:|---:|
+| 24 | 16/20 | 9/20 |
+| 32 | 15/20 | 15/20 |
+| 48 | 1/20 | 13/20 |
+| 64 | 0/20 | 13/20 |
+
+At default settings, detection in repair was 75% (Wilson 95% interval
+53–89%). Across all 20 planted pairs, mean test MSE fell from 0.1138 using
+strength history to 0.0826 with current column means. The predictor gained
+0.0393 MSE on average against removing just that column. The common-cause
+twin yielded identical predictions by construction. Treating every detection
+as causal would misclassify 15/20 common-cause runs.
+
+No triples were selected for passive, hidden or stable controls at any scale.
+At default settings 19/20 stable traces had no eligible pair. Sampling noise
+can itself produce apparent drops. The original six worlds at seed 42, each
+with visible and hidden activity, had zero eligible runs at 4096 samples
+and 9/12 at 65,536. None yielded selected triples. The Pando-like baseline
+has persistent feedback with fixed coefficients, so a null recovery result
+is compatible with its earlier positive motif score.

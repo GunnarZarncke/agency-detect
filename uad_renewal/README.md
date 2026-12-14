@@ -124,3 +124,55 @@ the other seeds and Laplace smoothing, then reports pooled Brier loss.
 Each bin records [negative, positive] counts. Shared mechanisms across folds
 limit this to calibration within the simulator family. See the
 [comparison results](../docs/EXPERIMENTS.md#observational-structure-baselines).
+
+## Step 3 — maintained predictive relationships
+
+Use this estimator for observational recovery. The earlier signed circuit
+model remains a reproducible baseline. Neither the edge screen nor the new
+functional test requires that circuit. From the repository root run
+
+```bash
+export OPENBLAS_NUM_THREADS=1 PYTHONPATH=uad_renewal/src:agency_detect/src
+python uad_renewal/scripts/run_recovery.py --out results/renewal/recovery_horizons
+python -m unittest discover -s uad_renewal/tests -v
+```
+
+For any sufficiently long finite anonymous time-by-variable matrix X use
+
+```python
+from uad_renewal.recovery import recovery
+
+result = recovery(X, width=32, horizon=64)
+```
+
+A selected triple [k, i, j] means that observing k helps forecast a rebound
+of the lagged i → j relationship. The horizon is the distance between block
+starts, in samples. No intervention times or site labels enter inference.
+
+1. Screen directed pairs with first-half conditional ridge gain above 0.01.
+   Within each block compute D as the squared partial correlation between
+   i at t and j at t+1 conditional on all other columns at t.
+2. Let H be the training 80th percentile of D. After D reaches 0.8 H, take
+   the first drop below 0.45 H. Reset at the split. Require H >= 0.25 and
+   at least 24 qualifying events in each half. Unresolved rows record the
+   pair and event counts. Pairs failing the initial screen are omitted.
+3. Forecast future D minus current D with ridge regression (penalty 5)
+   using three current/past strength estimates and current block means.
+   Fit only on training events whose outcomes are also in that half.
+4. For each third variable k, refit without its mean. Test gain is the
+   average increase in squared error. Require gain above 0.005 and three
+   nominal standard errors, a positive average rebound and lower error
+   than a history-only model. These are exploratory filters. Events may
+   be dependent, and searching many triples and scales introduces selection
+   bias. The standard errors do not establish significance.
+
+The synthetic pair switches between independent unit Gaussian observations
+and a lagged correlation of 0.9 with unchanged marginal variance. Each step
+has a 0.008 breakdown hazard while intact. During failure a 40-sample pulse
+starts with hazard 0.018. In repair the switch enables restoration at the
+pulse end. In common an upstream timer drives both switch and restoration.
+The two causal models generate identical arrays. In passive, restoration
+has a separate 0.011 hazard. Stable has no breakdown. Hidden omits the switch.
+The first three seeds were used for development. The report scores seeds
+3–22, with paired controls, and rechecks the original six worlds separately.
+See [results](../docs/EXPERIMENTS.md#maintained-predictive-relationships).
