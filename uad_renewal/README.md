@@ -283,3 +283,36 @@ process selects that query, the realized log-loss improvement and the
 process's own prediction accuracy. The rule table is absent from inference.
 The [experiment log](../docs/EXPERIMENTS.md#selection-of-informative-queries)
 reports abstentions separately.
+
+## Steps 4d and 4e — discovering the exchange and testing retention
+
+```bash
+OPENBLAS_NUM_THREADS=1 PYTHONPATH=uad_renewal/src python uad_renewal/scripts/run_queries.py --out results/renewal/query_interface_final
+OPENBLAS_NUM_THREADS=1 PYTHONPATH=uad_renewal/src python uad_renewal/scripts/run_retention.py --out results/renewal/retention
+```
+
+The 4d observer looks for a recurring pair of query bits with a constant,
+variable, then constant phase pattern. It searches lags 1–3 for an answer
+whose second-probe distribution varies with the first answer and the next
+query. It takes the earliest lag with sufficient contrast. This stage uses
+no prediction–answer match. It then finds the audit mask and emitted
+prediction by checking for within-episode consistency after XOR decoding,
+without comparing the prediction with the true answer. All choices use the
+first half of the trace before scoring on the second.
+
+The 4e trace lengthens the episode to 16 ticks. The first audit starts at
+a random tick from 5 through 10, marked by the mask's first activation.
+The delayed answer channel carries no new hidden-bit information from
+the end of probing to the audit. The estimator looks for a state immediately
+before the audit that improves a forecast of the earlier probe answer,
+conditional on the probe history and the same column at the first response.
+It then measures whether that state improves forecasts of the emitted
+prediction on the second audit input, whose mask is independently sampled.
+Both scores are held-out binary log-loss reductions in bits. The recorder
+stores the same answer but uses an independent guess. The informed twin
+stores the same answer and computes the same predictions from prior knowledge
+and the choice of query, bypassing the observed memory.
+
+These estimators assume a repeated probe schedule, binary channels and a
+simple bit encoding for the later input. The first nonzero mask acts as an
+observable audit cue. See the [experiment log](../docs/EXPERIMENTS.md#interface-discovery-and-retention-across-delays).

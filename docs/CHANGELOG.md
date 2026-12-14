@@ -310,3 +310,8 @@ for passive observations and delayed use of prior knowledge.
 
 Added step 4c with branch-dependent query usefulness and held-out comparisons
 of informative, independent and uninformative query selection.
+
+## 2026-12-13 — Interface discovery and retention
+
+Added probe-based interface discovery and a variable-gap benchmark that
+separates retaining an answer from predicting its later use.

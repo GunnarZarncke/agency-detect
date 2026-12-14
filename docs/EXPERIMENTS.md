@@ -1649,3 +1649,32 @@ depends on recurring timing, direct binary correspondence, a two-query
 phase, and enough samples from both choices in each branch. The results
 show selection aligned with measured predictive value in this construction.
 They leave internal objectives and causal ownership of the queries unresolved.
+
+## Interface discovery and retention across delays
+
+[Protocol and commands](../uad_renewal/README.md#steps-4d-and-4e--discovering-the-exchange-and-testing-retention).
+Seed 0 was used for development. Both evaluations used seeds 1–20 per
+condition, 4,096 episodes per trace and a temporal split within each trace.
+Step 4d reuses the 4c evaluation trajectories and keeps both 4c baselines.
+The revised blind observer exactly recovered channels and timing in 60/60
+runs. Informative-query selection averaged 89.90%, 49.65% and 10.16% for
+the informative, independent and uninformative policies respectively. The
+uninformative policy's held-out answer gain averaged 0.097 bits and its
+prediction accuracy was 54.88%.
+
+Step 4e recovered the response, mask, prediction, memory bit and alignment
+in 20/20 runs for each process. Metrics average the held-out results.
+
+| Process | Retained answer gain | Later output gain | Prediction accuracy |
+|---|---:|---:|---:|
+| Learner | 0.796 bits | 0.791 bits | 89.99% |
+| Recorder | 0.796 bits | −0.001 bits | 49.81% |
+| Already-informed twin | 0.796 bits | 0.791 bits | 89.99% |
+
+Across seeds the learner's later output gain ranged from 0.774 to 0.806
+bits. The recorder ranged from −0.004 to 0.001 bits. All 20 informed traces
+were bit-for-bit equal to their paired learner traces. The added state
+predicts later output in both constructions. Its causal use remains
+unidentified because the observed registers and messages are identical.
+This benchmark retains a fixed episode period and a predictable query
+format, even though the gap duration varies.
