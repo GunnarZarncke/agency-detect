@@ -249,3 +249,37 @@ and directly comparable bit encodings. It observes transfer in emitted
 predictions. It does not infer a full boundary, recover the learned algorithm
 or establish which registers caused a prediction. See the [experiment
 log](../docs/EXPERIMENTS.md#transfer-to-unseen-inputs).
+
+## Step 4c — selection of informative queries
+
+Run the benchmark from the repository root with NumPy and a fresh output directory.
+
+```bash
+OPENBLAS_NUM_THREADS=1 PYTHONPATH=uad_renewal/src python uad_renewal/scripts/run_queries.py --out results/renewal/query_selection
+```
+
+The first query reveals a fair bit that determines which of two second
+queries reveals a separate hidden bit. The other second query always returns
+zero. Later inputs mask the hidden bit with a fresh visible bit. The process
+predicts these later outcomes from what it learned in the first two ticks,
+without updating from the later answers. The three policies favor the
+informative query, choose either query independently, or favor the
+uninformative query. Ten percent of each directed policy's choices go
+against its preference, giving the observer examples from both query arms.
+All three use two acquisition queries per episode.
+
+The observer receives shuffled bits. The known-channel variant also receives
+the three input columns and the prediction–answer pair. Both variants infer
+period, offset and the transition from acquisition to prediction using the
+first half. The blind variant also infers the columns and lag. The 4c
+scorer expects a two-query phase and evaluates the first subsequent
+prediction. It abstains if the inferred split is incompatible.
+
+Within each first-answer branch, compare empirical forecasts of the later
+answer with and without the second answer. Both forecasts condition on the
+chosen query and the later input. The first half determines which query has
+the greater log-loss improvement. The second half measures how often the
+process selects that query, the realized log-loss improvement and the
+process's own prediction accuracy. The rule table is absent from inference.
+The [experiment log](../docs/EXPERIMENTS.md#selection-of-informative-queries)
+reports abstentions separately.

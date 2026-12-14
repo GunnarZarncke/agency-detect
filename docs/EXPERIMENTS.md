@@ -1611,3 +1611,41 @@ which route was used. Thus the strongest supported claim is that predictive
 correspondence appears on new contexts. Acquisition and ownership of the
 experiment remain ambiguous. A discriminating extension would expose actual
 read/write paths and offer queries with different residual ambiguity.
+
+## Selection of informative queries
+
+[Step 4c setup and exact command](../uad_renewal/README.md#step-4c--selection-of-informative-queries).
+Seed 0 was used for development. Evaluation used 20 new seeds per policy
+and 4,096 episodes per trace. Within each trace the first half sets the
+observer's channels, timing and preferred query. The second half supplies
+the reported scores. Means below include scored runs only.
+
+| Policy | Known scored | Blind scored | Preferred query | Second answer gain | Later prediction accuracy |
+|---|---:|---:|---:|---:|---:|
+| Favors informative queries | 20/20 | 20/20 | 89.90% | 0.895 bits | 94.86% |
+| Chooses independently of first answer | 20/20 | 20/20 | 49.65% | 0.493 bits | 74.35% |
+| Favors uninformative queries | 18/20 | 0/20 | 10.25% | 0.098 bits | 54.98% |
+
+The scored blind runs exactly recover their channels and alignment and give
+the same scores as the known-channel observer. The last row uses the
+known-channel results. Across scored runs, the preferred query contributed
+0.96–1.00 bits on average, with zero gain from the other query. For each
+policy in table order, the absolute difference in query-A frequency
+between first-answer branches averaged 79.81, 1.80 and 79.49 percentage
+points. Simple response dependence puts the first and third policies at
+nearly the same score. Conditioning the value of the next answer on the
+branch separates them with channels supplied.
+
+The blind detector abstained on all 20 uninformative traces because the
+prediction–answer correspondence fell below the selection threshold.
+Supplying those columns left two runs with unresolved phase. These
+abstentions provide no evidence about query selection. The blind results
+demonstrate the contrast with independent querying. Distinguishing the two
+response-dependent policies from shuffled observations remains open.
+
+The generator uses a fresh one-bit mask on later inputs so copies of the
+same underlying target do not dominate lag discovery. The observer still
+depends on recurring timing, direct binary correspondence, a two-query
+phase, and enough samples from both choices in each branch. The results
+show selection aligned with measured predictive value in this construction.
+They leave internal objectives and causal ownership of the queries unresolved.

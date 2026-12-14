@@ -305,3 +305,8 @@ hidden-switch and observationally equivalent common-cause controls.
 
 Added XOR and affine tasks, anonymous transfer discovery, and paired controls
 for passive observations and delayed use of prior knowledge.
+
+## 2026-12-13 — Selection of informative queries
+
+Added step 4c with branch-dependent query usefulness and held-out comparisons
+of informative, independent and uninformative query selection.
