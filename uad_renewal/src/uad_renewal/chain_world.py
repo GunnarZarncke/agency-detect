@@ -5,7 +5,7 @@ import numpy as np
 MODES = ("learner", "uniform", "decoy", "recorder", "bypass", "twin", "partial", "forged", "biased")
 
 
-def simulate(seed, mode, n=4096):
+def simulate(seed, mode, n=4096, *, frequencies=None):
     if mode not in MODES:
         raise ValueError(mode)
     rng = np.random.default_rng(seed)
@@ -16,6 +16,8 @@ def simulate(seed, mode, n=4096):
     b, hidden, c = bit(), bit(), bit()
 
     def proposal():
+        if frequencies is not None:
+            return rng.choice(3, size=n, p=frequencies)
         favorite = {"decoy": 2, "biased": 0}.get(mode, b)
         return np.where(rng.random(n) < (0 if mode == "uniform" else .70),
                         favorite, rng.integers(3, size=n))
