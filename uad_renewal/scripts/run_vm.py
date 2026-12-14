@@ -26,7 +26,7 @@ def measure(case):
                    wrong=len(set(result.values())-targets-{None}), positives=len(targets),
                    mode=modes[0])
     else:
-        hits, count, tested = scan(v, e)
+        hits, count, tested = scan(v, e, indexed=kind == "indexed")
         end = perf_counter()
         targets = {ids for mode, ids in truth if mode in MODES[:3]}
         found = {ids for ids, _ in hits}
@@ -39,7 +39,13 @@ def measure(case):
     return row
 
 
-def cases():
+def cases(index_check):
+    if index_check:
+        for jobs in (8, 16, 32, 64, 128, 256):
+            for seed in range(5501, 5506):
+                for kind in ("width", "indexed"):
+                    yield kind, MODES*(jobs//8), 1024, True, seed
+        return
     for n in (64, 128, 256, 512, 1024, 4096, 16384):
         for seed in range(5101, 5121):
             yield "samples", MODES, n, False, seed
@@ -59,9 +65,11 @@ def cases():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, default=Path("results/renewal/vm"))
-    out = parser.parse_args().out
+    parser.add_argument("--index-check", action="store_true")
+    args = parser.parse_args()
+    out = args.out
     out.mkdir(parents=True, exist_ok=False)
     with (out/"runs.jsonl").open("w") as log:
         with get_context("spawn").Pool(1, maxtasksperchild=1) as pool:
-            for row in pool.imap(measure, cases()):
+            for row in pool.imap(measure, cases(args.index_check)):
                 print(json.dumps(row), file=log, flush=True)
