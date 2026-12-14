@@ -8,10 +8,13 @@ FORMS = ("base", "inverted", "copies", "early", "alias_b", "alias_c",
          "relay", "split", "masked", "ternary", "combined")
 
 
+EXTRA_FORMS = ("fused", "three_share", "private_mask")
+
+
 def workload(seed, n, jobs=1, *, form="base", sharing="private", overlap=0.,
              select=.85, reuse=1., control="live"):
     """Vary sharing of registers and of service contents independently."""
-    if form not in FORMS or sharing not in ("private", "mask", "both"):
+    if form not in FORMS + EXTRA_FORMS or sharing not in ("private", "mask", "both"):
         raise ValueError((form, sharing))
     if control not in ("live", "prior", "random"):
         raise ValueError(control)
@@ -56,15 +59,26 @@ def workload(seed, n, jobs=1, *, form="base", sharing="private", overlap=0.,
         elif form in ("masked", "combined"):
             k = constant(key)
             m = vm.step(np.bitwise_xor, vm.step(np.bitwise_xor, a, k), k)
-        pending.append((b, q, a, m, table, cv, early, use, fallback))
+        shares = ()
+        if form in ("fused", "three_share"):
+            shares = (constant(key),)
+            if form == "three_share":
+                shares += (constant(bits()),)
+            for share in shares:
+                m = vm.step(np.bitwise_xor, m, share)
+        pending.append((b, q, a, m, table, cv, early, use, fallback, shares))
     shared_c = constant(c0) if sharing != "private" else None
     outputs = []
-    for b, q, a, m, table, cv, early, use, fallback in pending:
+    for b, q, a, m, table, cv, early, use, fallback, shares in pending:
         c = early if early is not None else shared_c
         if c is None:
             c = constant(cv)
         if control == "prior":
             p = vm.step(lambda x, z: table[x, np.arange(n)] ^ z, q, c)
+        elif shares:
+            def combine(*args):
+                return np.where(use, np.bitwise_xor.reduce(args[:-1]), fallback) ^ args[-1]
+            p = vm.step(combine, m, *shares, c)
         else:
             p = vm.step(lambda x, z: np.where(use, x ^ int(form == "inverted"),
                                                fallback) ^ z, m, c)
@@ -73,6 +87,9 @@ def workload(seed, n, jobs=1, *, form="base", sharing="private", overlap=0.,
     for b, q, a, c, p, table in outputs:
         i = alias(b) if form == "alias_b" else b
         j = alias(c) if form in ("alias_c", "combined") else c
+        if form == "private_mask":
+            # Same external input sampled independently by two instruments.
+            j = constant(vm.values[c].copy())
         if form == "ternary":
             k = constant(bits())
             y = vm.step(lambda x, z, w: (table[x, np.arange(n)] ^ w) ^ (z ^ w), i, j, k)
