@@ -316,3 +316,36 @@ and the choice of query, bypassing the observed memory.
 These estimators assume a repeated probe schedule, binary channels and a
 simple bit encoding for the later input. The first nonzero mask acts as an
 observable audit cue. See the [experiment log](../docs/EXPERIMENTS.md#interface-discovery-and-retention-across-delays).
+
+## Steps 4f–4h — attribution, held-out routing and shared service
+
+```bash
+OPENBLAS_NUM_THREADS=1 PYTHONPATH=uad_renewal/src python uad_renewal/scripts/run_probe_attribution.py --out results/renewal/probe_attribution_final
+```
+
+The runner writes per-seed scores and a summary. All conditions keep a fixed
+episode clock. Steps 4f and 4h give the observer an ordered event stream, with
+no episode markers or actor role labels.
+
+- **4f** reuses 4e signal traces and adds synthetic event records compatible
+  with the generating processes. Messages carry anonymous endpoints and a
+  transaction ID. Storage adds addresses for reads and writes. The final
+  view adds logged source event IDs for writes and sends. A shadow-read
+  control consults the learner's register while taking its output from another
+  source. The scheduled control changes the sending endpoint while preserving
+  the signals. Issuance identifies the sending endpoint alone.
+- **4g** evaluates a held-out three-route parity mechanism with the same
+  scoring procedure used on the binary development family. Ordered acquisition
+  and audit slots and logical channels are supplied in both families. The
+  method estimates probabilities on the first half of each trace and freezes
+  them for the second half. The decoy yields a random answer and reliably
+  advances a separate state by two steps. The state shift is for evaluation.
+- **4h** interleaves probes from two endpoints to the same service. Some
+  answers travel through a recorder to the other endpoint. The observer
+  reconstructs dependencies from matching transaction IDs, latest writes,
+  and logged source IDs. Actor identities are opaque but stable and the
+  simulator's group memberships and roles are absent. The flow view observes
+  direct dependencies supplied by logging and computes transitive paths.
+
+See the [experiment log](../docs/EXPERIMENTS.md#attribution-routing-and-a-shared-service)
+for counts, comparisons and limitations.

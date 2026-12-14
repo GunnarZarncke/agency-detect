@@ -1678,3 +1678,60 @@ predicts later output in both constructions. Its causal use remains
 unidentified because the observed registers and messages are identical.
 This benchmark retains a fixed episode period and a predictable query
 format, even though the gap duration varies.
+
+## Attribution, routing and a shared service
+
+[Protocol and exact command](../uad_renewal/README.md#steps-4f4h--attribution-held-out-routing-and-shared-service).
+Each condition used seeds 1–20.
+
+### 4f — Information needed for attribution
+
+The message view recovered 5,080/5,080 emitting endpoints in each of five
+conditions. The external scheduler had the same binary observations as
+the learner in 20/20 comparisons. Its emitting endpoint was distinct from
+the endpoint that later used the answer. The informed and shadow-read
+controls also matched the binary observations in all 20 comparisons.
+
+The shadow-read control matched even the message and storage records in
+all 20 comparisons. The learner, shadow-read control and recorder each had
+5,080 later reads of their written register. With source IDs supplied, the
+learner and scheduled conditions each yielded 4,028 answer-to-output paths.
+The recorder, informed and shadow-read conditions yielded none. All path
+sets matched the simulator annotations. These are provenance reconstruction
+scores for an ideal logger. Reads alone establish access and source IDs
+provide the finer evidence about use. An emitting endpoint can also relay
+a decision made elsewhere.
+
+### 4g — Held-out mechanism and the decoy query
+
+The held-out routing family changed the number of contexts and the response
+structure. Wrong routes return balanced, irrelevant parity bits. The scorer
+found the most informative query for every branch in all 20 seeds per
+policy in both families. The mechanism and its mapping were hidden. Logical
+channels and observation order were supplied. This evaluates transfer of the
+scoring procedure with new conditional fits, using 16,384 episodes per trace.
+
+| Policy, held-out routing | Selects informative query | Answer gain | Later accuracy | Mean state shift |
+|---|---:|---:|---:|---:|
+| Favors informative queries | 77.56% | 0.773 bits | 88.83% | 0.457 |
+| Independent | 25.23% | 0.249 bits | 62.75% | 0.749 |
+| Favors state-changing decoy | 7.54% | 0.072 bits | 53.85% | 1.624 |
+
+Independent and exploratory choices provide overlap across routes.
+The state shift is expressed in steps around an eight-state ring and does not
+enter inference. Random decoy answers are surprising but give no predictive
+information about the independent parity used in the audit.
+
+### 4h — Shared service and recorder
+
+The observer linked 10,240/10,240 queries to their issuing endpoints and
+recovered all 8,175 logged answer-to-output paths, including 2,071 whose
+issuing and consuming endpoints differed. There were zero wrong-answer links.
+The other 2,065 exchanges had no answer-to-output path by design.
+Ground-truth output IDs and answers enter only the scoring loop.
+
+These counts rely on stable endpoint and address IDs, transaction matching,
+and accurate logging of which events supply values to writes and sends.
+They show association of participants across shared infrastructure under
+these observation conditions. Group boundaries without endpoint IDs and
+provenance inference without source IDs remain open.

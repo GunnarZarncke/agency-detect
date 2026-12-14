@@ -315,3 +315,8 @@ of informative, independent and uninformative query selection.
 
 Added probe-based interface discovery and a variable-gap benchmark that
 separates retaining an answer from predicting its later use.
+
+## 2026-12-13 — Probe attribution and shared service
+
+Added instrumentation views for probe attribution, a held-out routing
+mechanism, and interleaved exchanges with cross-endpoint reuse.
