@@ -28,7 +28,7 @@ def components(edges, hubs):
     return groups
 
 
-def discover(values, edges):
+def discover(values, edges, flexible=False):
     cut = values.shape[1]//2
     train, test = values[:, :cut].astype(int), values[:, cut:].astype(int)
     children = defaultdict(list)
@@ -48,7 +48,12 @@ def discover(values, edges):
 
     rows = []
     for a, args in edges.items():
-        if len(args) != 1 or len(children[a]) < 2:
+        if len(args) != 1 or not children[a]:
+            continue
+        if flexible:
+            if equivalent(a, args[0]) or not any(equivalent(a, j) for j in children[a]):
+                continue
+        elif len(children[a]) < 2:
             continue
         sent, = args
         q = sent
@@ -69,6 +74,8 @@ def discover(values, edges):
         if not options:
             continue
         score, b, c, y, gain = max(options, key=lambda x: x[0])
+        if flexible and score < .1:
+            continue
         bv, qv, av, cv, yv = test[[b, sent, a, c, y]]
         code = 3*train[b]+train[sent]
         support = np.bincount(code, minlength=5)[[0, 1, 3, 4]].min() >= 4
