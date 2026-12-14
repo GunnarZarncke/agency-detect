@@ -68,14 +68,17 @@ def information(code, a, y, c=0):
     return (counts*np.log2(ratio)).sum((1, 2, 3))/np.maximum(1, total.sum((1, 2, 3)))
 
 
-def indirect_paths(parents, ticks):
+def indirect_paths(parents, ticks, depth=2):
     ancestors = {}
     paths = set()
     for j in sorted(parents, key=ticks.__getitem__):
         direct = {i for ids in parents[j] for i in ids}
-        indirect = {k for i in direct for k in ancestors[i]}
-        paths.update((k, j) for k in indirect)
-        ancestors[j] = direct | indirect
+        distance = {i: 1 for i in direct}
+        for i in direct:
+            for k, length in ancestors[i].items():
+                distance[k] = max(distance.get(k, 0), length + 1)
+        paths.update((k, j) for k, length in distance.items() if length >= depth)
+        ancestors[j] = distance
     return paths
 
 
@@ -114,7 +117,7 @@ def selection(b, q, gain, permutations=499):
                 p=(1+ge)/(1+permutations))
 
 
-def discover(raw, relay=False):
+def discover(raw, relay=False, depth=2):
     period, ticks, x = pulses(raw)
     cut = x.shape[1]//2
     parents, pairs = graph(x[:, :cut], ticks)
@@ -125,7 +128,7 @@ def discover(raw, relay=False):
     if relay:
         pairs = [(score, b, q) for score, b, q in pairs
                  if any(ticks[b] < ticks[i] for i in copies[q])]
-    tied = search(x[:, :cut], ticks, pairs, indirect_paths(parents, ticks))
+    tied = search(x[:, :cut], ticks, pairs, indirect_paths(parents, ticks, depth))
     result = dict(period=period, copies=copies, parents=parents, alternatives=[ids for ids, _ in tied],
                   selected=False, uniform=False)
     if not tied:
