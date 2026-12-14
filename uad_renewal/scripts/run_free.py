@@ -52,7 +52,9 @@ def fixed(seed, mode):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, default=Path("results/renewal/free"))
-    out = parser.parse_args().out
+    parser.add_argument("--depth-check", action="store_true")
+    args = parser.parse_args()
+    out = args.out
     out.mkdir(parents=True, exist_ok=False)
     totals = {}
     with (out/"runs.jsonl").open("w") as log:
@@ -63,17 +65,20 @@ def main():
             print(json.dumps(dict(view=view, mode=mode, seed=seed, metrics=metrics,
                                   result=result), default=lambda v: v.item()), file=log)
 
-        for mode in ("learner", "biased", "skew", "split", "uniform", "recorder", "bypass"):
+        for mode in () if args.depth_check else ("learner", "biased", "skew", "split", "uniform", "recorder", "bypass"):
             for seed in range(2001, 2041):
                 save("fixed", mode, seed, *fixed(seed, mode))
         for mode in ("learner", "biased", "uniform", "recorder", "bypass", "twin",
                      "forged", "map_learner", "map_random", "api_learner", "api_prior",
                      "api_replay", "api_random"):
-            for seed in range(3001, 3041):
+            start = 4001 if args.depth_check else 3001
+            for seed in range(start, start+40):
                 x, truth, period = generate(seed, mode)
-                for relay in (False, True):
-                    r = discover(x, relay)
-                    save("relay" if relay else "free", mode, seed, evaluate(r, truth, period), r)
+                views = (("free", False, 2), ("deep", False, 3)) if args.depth_check else (
+                    ("free", False, 2), ("relay", True, 2))
+                for view, relay, depth in views:
+                    r = discover(x, relay, depth)
+                    save(view, mode, seed, evaluate(r, truth, period), r)
     (out/"summary.json").write_text(json.dumps(totals, indent=2)+"\n")
 
 
