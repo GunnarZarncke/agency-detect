@@ -31,12 +31,12 @@ def main():
     summary = {}
     with (args.out / "runs.jsonl").open("w") as log:
         for policy in POLICIES:
-            results = {"known": [], "blind": []}
+            results = {"known": [], "blind": [], "probe_first": []}
             for seed in range(1, 21):
                 trace, metadata = query_trace(policy, seed)
                 for observer in results:
                     channels = metadata if observer == "known" else None
-                    row = discover_queries(trace, channels)
+                    row = discover_queries(trace, channels, probe_first=observer == "probe_first")
                     pair = (metadata["prediction"][0], metadata["response"][0], 1, 0)
                     row["exact"] = (
                         row["pairs"] == [pair]

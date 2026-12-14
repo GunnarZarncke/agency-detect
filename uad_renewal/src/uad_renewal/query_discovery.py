@@ -21,21 +21,35 @@ def log_loss(prob, outcome):
     return -np.log2(np.where(outcome, prob, 1-prob))
 
 
-def discover_queries(x, channels=None):
+def discover_queries(x, channels=None, probe_first=False):
     """Infer channels and episode alignment on training data before scoring."""
     cut = len(x)//2
     train = x[:cut]
-    if channels is None:
+    if probe_first:
+        from .query_interface import prediction_channels, probe_interface
+
+        probe = probe_interface(train)
+        if probe is None:
+            return dict(status="unresolved probe interface", pairs=[])
+        channels_found = prediction_channels(train, probe)
+        if channels_found is None:
+            return dict(status="unresolved prediction stream", pairs=[])
+        inputs, pair = channels_found
+        pairs = [pair]
+        period, start, *_ = probe
+        split = 2
+    elif channels is None:
         pairs = interfaces(train)
     else:
         pairs = [(channels["prediction"][0], channels["response"][0], 1, 0)]
     if len(pairs) != 1:
         return dict(status="unresolved correspondence", pairs=pairs)
-    period, start, split, _ = alignment(train, pairs)
+    if not probe_first:
+        period, start, split, _ = alignment(train, pairs)
     training = episodes(train, pairs, period, start)
-    if channels is None:
+    if not probe_first and channels is None:
         inputs = contexts(*training, [i for i in range(x.shape[1]) if i not in pairs[0][:2]])
-    else:
+    elif not probe_first:
         inputs = channels["inputs"]
     result = dict(pairs=pairs, inputs=inputs, period=period, start=start, split=split)
     # This score describes a two-query acquisition phase. Abstain if
