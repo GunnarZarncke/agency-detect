@@ -1515,3 +1515,30 @@ noise the delay line contributes three transfer false positives per seed.
 The visible common driver contributes four more. The positive topology was
 used to design the motif interpretation. This measures within-design recovery.
 The earlier matched-trial numbers concern a different simulator and estimand.
+
+## Observational structure baselines
+
+[Commands and protocol](../uad_renewal/README.md#three-layers-and-six-baselines).
+Seeds 0–2, six worlds, two activity visibility conditions, 4096 rows, noise
+SD 0.025. The 36 runs include 27 with at least one observable direct link.
+AP averages undirected rankings on those 27 runs. Counts pool directed
+predictions from the shared readout across all 36. Skill is the mean MSE
+reduction relative to independent AR(1) fits. Calibration leaves one seed out.
+
+| Selector | AP | TP/FP/FN | Skill | Brier | Renewal TP/24 | Transfer TP/FP/FN |
+|---|---:|---|---:|---:|---:|---|
+| Lagged MI | .854 | 286/18/53 | 10.60% | .003589 | 24 | 24/48/0 |
+| Gaussian CMI | 1.000 | 336/3/3 | 11.72% | .000385 | 24 | 24/30/0 |
+| Blanket co-membership | .142 | 138/7/201 | 4.21% | .012243 | 2 | 13/54/11 |
+| Ridge | 1.000 | 336/2/3 | 11.80% | .000313 | 24 | 24/30/0 |
+| Multiscale | .938 | 336/2/3 | 11.88% | .000310 | 24 | 24/30/0 |
+| Learned subspace | .948 | 334/4/5 | 11.82% | .000520 | 24 | 24/28/0 |
+
+Perfect undirected ordering can coexist with missed directed edges. Ridge
+missed one link in each visible delay line. Its two false positives came
+from hidden passive and autocatalytic runs. Its transfer precision was only
+24/54 despite very high structural accuracy. Renewal had zero false positives
+for all selectors, under a functional prior matched to the single positive
+topology. Group membership is a coarse substitute for direct connectivity.
+Three seeds and shared simulator equations do not establish that the small
+differences in forecast skill will generalize.

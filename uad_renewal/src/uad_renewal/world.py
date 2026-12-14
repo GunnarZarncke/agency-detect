@@ -55,4 +55,18 @@ def simulate(case, seed=42, steps=4096, noise=.025, hide_activity=False):
             truth["restoration"].append((idx[n+i], idx[i]))
     if case == "copies":
         truth["restoration"] = [(idx[n+i], idx[i]) for i in range(n)]
+    # All cross-variable one-step dependencies among observed coordinates.
+    links = [(5*n+i, i) for i in range(n)]
+    if case == "delay":
+        links.extend(zip(order[:-1], order[1:]))
+    elif case == "common":
+        links.extend((5*n, i) for i in range(1, n))
+    elif case == "copies":
+        for i in range(n):
+            links.extend([(4*n, n+i), (i, n+i)])
+    elif case == "pando":
+        for i in range(n):
+            links.extend([(i, 2*n+i), (i, 3*n+i), (3*n+donor[i], n+i)])
+    direct = {(idx[i], idx[j]) for i, j in links if i in idx and j in idx}
+    truth["direct"] = sorted(direct.union(*truth.values()))
     return raw[:, permutation], truth

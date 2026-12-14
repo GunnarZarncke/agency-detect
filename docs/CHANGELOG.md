@@ -290,3 +290,8 @@ matched interventions, held-out contrasts and a sensor noise sweep.
 
 Made continuous, anonymous time series the sole discovery input. Added paired
 activity visibility conditions and isolated matched trials under reference/.
+
+## 2026-12-13 — Observational structure comparison
+
+Separated structure, function and scoring in uad_renewal. Added six selectors,
+a shared predictive readout, and calibration across held-out seeds.

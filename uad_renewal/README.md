@@ -60,3 +60,67 @@ transfer. No candidate establishes causal function, agency or a unique boundary.
 
 The [experiment log](../docs/EXPERIMENTS.md#observational-renewal) reports
 edge recovery for three proxies. The other three are exploratory diagnostics.
+
+## Three layers and six baselines
+
+The original runner is retained for reproducibility. The comparative experiment
+also requires the local agency_detect package and scikit-learn >= 1.2. Run
+from the repository root with those dependencies available.
+
+```bash
+export OPENBLAS_NUM_THREADS=1 PYTHONPATH=uad_renewal/src:agency_detect/src
+python uad_renewal/scripts/compare.py
+python uad_renewal/scripts/audit.py results/renewal/comparison
+python -m unittest discover -s uad_renewal/tests -v
+```
+
+1. **Structure.** baselines.py ranks candidate inputs using anonymous columns.
+   structure.py estimates signed predictive graphs, self-dependence and strongly
+   connected components. No functional role is assigned here.
+2. **Function.** functions.py interprets only the graph. The original signed
+   circuit prior is deliberately confined to this layer. All six functional
+   proxies are recorded. The three with edge labels are scored.
+3. **Evaluation.** evaluate.py receives the planted links alongside the
+   predictions. Each run stores the raw matrix separately from the graph,
+   functions and evaluation records. audit.py consumes these records offline.
+   No calibrated probabilities feed back into selection.
+
+| Estimator | Ranking statistic |
+|---|---|
+| lagged_mi | Maximum quartile-binned mutual information over forward lags 1–3 |
+| gaussian_cmi | Gaussian conditional information given all other present variables |
+| ridge | Original one-step held-out ridge deletion gain |
+| multiscale | Maximum ridge gain after block averaging at widths 1, 2 and 4 |
+| learned | Ridge deletion gain in a learned next-step output subspace of rank floor(p/3), fixed during deletion |
+| blanket | Co-membership in an accepted non-environment group from the repository's AgentDetector on quartile bins |
+
+The blanket detector uses its default eight initial clusters and three lags.
+It supplies binary group membership, so its score measures usefulness as a
+direct-link selector. This benchmark does not assess correctness of blankets.
+The learned model is a linear reduced-rank predictor. Neither it nor the
+one-step conditional methods cover general nonlinear or long-memory processes.
+
+**Protocol.** Each seed generates six paired visible/hidden trajectories.
+Selection sees the first 3072 of 4096 rows. Ridge-based rankings split those
+3072 rows in half internally. The common one-step ridge readout fits on all
+3072 rows using self and up to three positive-ranked inputs plus cutoff ties.
+Deleting one input and measuring held-out error change on the final 1024 rows
+produces the graph at the original 0.005 threshold. The final block thus
+determines graph selection. Forecast skill uses the fitted readout before
+thresholding. A new block would be needed to test the thresholded graph's
+forecast skill independently.
+
+**Metrics.** The reference covers direct cross-variable terms in the update
+equations with both endpoints observed. Indirect pathways and hidden common
+causes can remain predictive. Ranking AP takes the larger directional score
+per unordered pair and averages over runs with positives. All runs count for
+pooled directed TP/FP/FN. Forecast skill is the mean fractional MSE reduction
+relative to independent univariate AR(1) fits on standardized observations.
+Empty graphs are reported separately and may reflect abstention or true absence.
+
+The calibration audit bins directed gains at 0.005, 0.02 and 0.10, including
+unselected pairs at zero. It predicts each bin's direct-edge frequency using
+the other seeds and Laplace smoothing, then reports pooled Brier loss.
+Each bin records [negative, positive] counts. Shared mechanisms across folds
+limit this to calibration within the simulator family. See the
+[comparison results](../docs/EXPERIMENTS.md#observational-structure-baselines).
