@@ -117,3 +117,63 @@ Environment OK (oracle separability)
 | Candidate eval | `scripts/learn_agents/evaluate_latent_candidates_with_uad.py` |
 | Agent-count sweep | `scripts/learn_agents/learn_agents_agent_count_sweep.py` |
 | Decoy ablation | `scripts/decoys/decoy_ablation_sweep.py` |
+
+## Observational recovery of predictive relationships
+
+The step-3 experiment in [uad_renewal](../uad_renewal/README.md#step-3--maintained-predictive-relationships)
+asks whether an anonymous process predicts the recovery of a predictive
+relationship after it weakens. In the synthetic repair world, a link between
+two observed variables temporarily disappears, then returns after an observed
+binary process becomes active. Inference uses only the shuffled time series.
+Simulator labels enter only in evaluation.
+
+Across 20 fresh seeds, width 32 and forecast horizon 64 detected the planted
+predictor in 15 runs (75%, Wilson 95% interval 53–89%). It selected no
+predictors in 20 passive-recovery, 20 stable-link, or 20 hidden-switch runs.
+The common-cause world produced exactly the same observations as the repair
+world and therefore the same 15 detections. Predictive evidence alone cannot
+attribute restoration to the observed process. For the 20 detected repair
+traces, adding current variables to a model using only relationship-strength
+history reduced mean held-out MSE from 0.1138 to 0.0826. Across widths 24,
+32, 48 and 64, detection counts at fixed horizon 64 were 9, 15, 13 and 13
+out of 20. The original six worlds yielded no positive recovery predictions,
+including the Pando-like network with persistent but fixed feedback.
+
+### Limitations
+
+- This is a designed Gaussian toy with a single target relationship, an
+  observed binary process and a fixed repair pulse. It tests a narrow
+  hypothesis, not discovery of experimentation in arbitrary systems.
+- The positive rule is known to the simulator. The estimated local squared
+  partial correlation and event thresholds (0.8 and 0.45 of the training
+  80th percentile) are choices that need robustness checks across encodings,
+  nonlinear relations, sampling rates and noise.
+- Screening uses first-half data, while event forecasting uses deterioration
+  events from both halves. Event counts, dependence and selection across many
+  triples make the reported standard errors optimistic. The 3-SE rule is a
+  screening heuristic, not a calibrated significance test. The 20 seeds use
+  the same mechanism, so they do not measure generalization to new mechanisms.
+- A hidden common cause can generate precisely the same observations as
+  genuine repair. No observational statistic can separate models with
+  identical data distributions. Calling the detected predictor a cause or an
+  experimenter would exceed the evidence.
+- The switch is a visible variable in one condition and omitted in another.
+  Its semantics are never provided to the detector, but the variable's
+  association with recovery makes it a strong predictive feature. Results do
+  not establish that the subsystem selected the activity for its information
+  value or learned from its consequences.
+- The estimator requires enough repeated drops and at least 24 qualifying
+  events in each half. It abstains on shorter records and can miss real
+  maintenance when transitions are rare, irregular or gradual.
+- The original observational baseline's signed four-stage motif and the
+  second-order recovery estimator are separate hypotheses. A null result on
+  the original six worlds does not show that they lack agency or maintenance.
+  It shows that this recovery criterion did not fire on those traces.
+- No real-world data, uncertainty calibration, search-corrected error rates
+  or independent replication have been established.
+
+The next useful tests are to vary the repair mechanism while keeping the
+functional question fixed, compare event definitions and thresholds on
+development data, and evaluate once on held-out mechanisms. Causal attribution
+should remain explicitly unresolved whenever observationally equivalent
+common-cause models are available.
