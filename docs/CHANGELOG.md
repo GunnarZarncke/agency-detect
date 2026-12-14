@@ -320,3 +320,9 @@ separates retaining an answer from predicting its later use.
 
 Added instrumentation views for probe attribution, a held-out routing
 mechanism, and interleaved exchanges with cross-endpoint reuse.
+
+## 2026-12-14 — Relay selection and model use
+
+Added a selector risk bound, adversarial calibration, joint path discovery
+and frozen transfer to a cached API. Fixed bias and informed twins expose
+distinct limitations of the observational signature.

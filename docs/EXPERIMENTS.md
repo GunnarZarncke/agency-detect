@@ -1735,3 +1735,126 @@ and accurate logging of which events supply values to writes and sends.
 They show association of participants across shared infrastructure under
 these observation conditions. Group boundaries without endpoint IDs and
 provenance inference without source IDs remain open.
+
+## Relay selection and model use
+
+2026-12-14. From repository root, using fresh output directories (the
+runners refuse to overwrite existing runs). The diagnostic reads the default
+chain output. Tests include the optional comparison dependencies.
+
+```sh
+OPENBLAS_NUM_THREADS=1 PYTHONPATH=uad_renewal/src python uad_renewal/scripts/run_selector.py
+PYTHONPATH=uad_renewal/src python uad_renewal/scripts/run_chain.py
+OPENBLAS_NUM_THREADS=1 PYTHONPATH=uad_renewal/src python uad_renewal/scripts/run_software.py
+PYTHONPATH=uad_renewal/src python uad_renewal/scripts/check_selection.py
+OPENBLAS_NUM_THREADS=1 PYTHONPATH=uad_renewal/src:agency_detect/src python -m unittest discover -s uad_renewal/tests
+```
+
+All three runs reproduced byte-for-byte. See results/renewal under
+selector, chain and software for local JSON outputs. The primary estimators
+are purpose-built observational searches. They do not run the general
+agency_detect blanket optimizer or intervene on the simulation.
+
+### 1. Selector calibration
+
+Each of 115 cells per edit family has 256 independent traces with paired
+A/B selectors, ten shuffled channels and two ticks per send. Vary n over
+8, 32, 128, 256, 512, disagreement over 0, 1, 5, 20, 50%, and allowed edits
+over 0, 5, 20% rounded to nearest send. See the [proof](../uad_renewal/SELECTOR_BOUND.md).
+Random flips use exactly k edits. The alternate candidate ties if equal
+numbers of disagreements occur inside and outside the flipped subset.
+Targeted flips use at most k. The anonymous observer knows this distinction,
+the budget, clock, binary coding and visible erasure symbol. It accepts a
+unique compatible earlier source across possible send channels. Message
+logging identifies the send channel, known channels additionally restrict
+the candidates, and provenance directly supplies the source.
+
+At n=256, d=.05, k=13 (clean row k=0), with equal selector priors:
+
+| Relay | Changed | Anonymous abstentions /512 | Theoretical forced error, known channels | Useful bits/send | Accuracy |
+|---|---:|---:|---:|---:|---:|
+| Clean | 0% | 0 | 0.00010% | .8819 | 94.18% |
+| Random erasure | 5.08% | 0 | 0.00019% | .8374 | 91.92% |
+| Targeted erasure | 5.08% | 324 | 29.78% | .8541 | 92.75% |
+| Random flip | 5.08% | 0 | 0.00489% | .8436 | 92.25% |
+| Targeted flip | 2.46% | 512 | 49.99% | .8818 | 94.19% |
+
+No wrong anonymous calls across the grid. The true proposal always
+qualifies by construction, so uncertainty only reduces coverage. With
+eight clean sends at 5% disagreement, anonymous/message/known abstentions
+were 420/384/346 of 512, versus zero with source records. At zero disagreement
+the pair is indistinguishable regardless of duration. A matching send reveals
+one independent fair bit, otherwise the prediction is a fair guess. On
+disagreements both proposals have the same expected usefulness by design.
+This example refutes a universal performance penalty for hiding attribution.
+It gives no general guarantee of cheap concealment.
+
+### 2. Reconstruct the observational chain
+
+The observer was frozen after development on seed 0 (commit 573fa3e).
+Seeds 101–120 each have 2,048 training and 2,048 test episodes per mode.
+A binary branch determines which of three queries reveals a fresh bit.
+A decoy changes two extra registers. A later context transforms the target
+by XOR. This tests immediate transfer within an episode, with a fixed
+transformation known to the simulated learner.
+
+Eight ordered slots specify branch, proposal, dispatch, reply, memory,
+context, prediction and outcome. Columns are permuted. Zero denotes inactivity,
+memory persists through context, dispatch is copied exactly, and predictions
+and outcomes share a code. Several roles have only one eligible column.
+Training ranks tuples by summed log-loss gains and accuracy. The answer
+must improve outcome prediction, memory must predict the answer, and memory
+must improve prediction of the output. Each held-out gain must exceed .04 bits.
+Accuracy must beat majority by .05 and query preference must beat uniform by
+.05. This is a designed signature. It assumes frequent selection of useful
+queries and observable correct predictions. It cannot characterize all
+experimentation.
+
+| Mode | All eight roles /20 | Signature /20 | Interpretation |
+|---|---:|---:|---|
+| Learner | 20 | 20 | .800 preferred, .776/.787/.972 bits, .900 accuracy |
+| Uniform | 20 | 0 | Reuses answers without selective probing |
+| Decoy biased | 20 | 0 | Large effects alone insufficient |
+| Recorder | 7 | 0 | Prediction is independent |
+| Prior bypass | 20 | 20 | Identical observations, ignores useful cached answer |
+| Duplicate proposals | 0 | 0 | 20 abstentions |
+| Copy with probability .995, otherwise resample | 20 | 20 | Rare disagreements suffice here |
+| Swapped proposal logs | 0 | 20 | Wrong source every time |
+| Fixed bias independent of branch | 20 | 20 | False evidence for adaptive selection |
+
+Supplying all roles except selector and memory only changed recorder role
+recovery to 20/20. The forged condition changes the observed proposal
+columns after dispatch, violating the trusted signal assumption in step 1.
+
+**Post-hoc diagnostic.** Subtract the expected match under permutation of
+test queries, the dot product of the empirical preferred-query and dispatched
+query distributions. Mean ± sample SD across seeds was .34918 ± .00808
+for the learner and −.00005 ± .00954 for fixed bias. A .05 margin separates
+20/20 from 0/20 here. The original detector and transfer results remain
+unchanged. This diagnostic needs new held-out controls and cannot exclude
+a common driver of query and branch.
+
+### 3. Mechanism transfer and software
+
+Same detector and thresholds, seeds 1–20, same episode counts. First,
+three affine maps modulo three have fresh offsets. Probe at zero, predict
+at one or two using recoded memory. Second, a Python API exposes service
+format flags. The program caches them and later predicts acceptance of a
+format. These mechanisms share the ordered protocol and sparse activity.
+The test holds out the computation, leaving the observer's ontology intact.
+
+| World | Learner gain / reuse (bits) | Accuracy | Learner / informed / replay / random flags out of 20 each |
+|---|---:|---:|---:|
+| Affine | 1.213 / 1.503 | .867 | 20 / 20 / 0 / 0 |
+| Format API | .702 / .881 | .911 | 20 / 20 / 0 / 0 |
+
+All eight roles matched in 80/80 runs per world. Replay uses independent
+archived values. Random queries still lead to real reuse. The informed
+program reads the cache but predicts from the live rule already available
+to it. All learner/informed raw traces match exactly. In the API, messages
+and storage operations also match. Each policy yielded 81,920 matched issuers
+and write/read pairs. Instrumented value sources linked every learner and
+random reply to output, and none for replay or informed, with zero wrong links.
+The simulator supplies these source edges. Only their transitive paths are
+reconstructed. Neither a causal model update nor experimental intent follows
+from the observational signature alone.

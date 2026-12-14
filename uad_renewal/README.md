@@ -349,3 +349,11 @@ no episode markers or actor role labels.
 
 See the [experiment log](../docs/EXPERIMENTS.md#attribution-routing-and-a-shared-service)
 for counts, comparisons and limitations.
+
+### Selector, chain and software transfer
+
+See the [relay bound](SELECTOR_BOUND.md) and [run log](../docs/EXPERIMENTS.md#relay-selection-and-model-use).
+The three scripts run_selector.py, run_chain.py and run_software.py use
+anonymous synchronized signals as the primary view. They assume a protocol
+and compare against more informative views separately. check_selection.py
+is a post-hoc diagnostic for the biased-query control. No observer intervenes.
