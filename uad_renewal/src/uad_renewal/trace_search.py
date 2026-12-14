@@ -23,9 +23,12 @@ def tail(b, q, preference):
                for k in range(overlap, min(r, s)+1))
 
 
-def candidates(train, edges):
+def candidates(train, edges, indexed):
     children = {i: [] for i in edges}
+    joins = {}
     for j, args in edges.items():
+        if indexed and len(args) == 2:
+            joins.setdefault(frozenset(args), []).append(j)
         for i in args:
             children[i].append(j)
     time = {i: t for t, i in enumerate(edges)}
@@ -45,18 +48,19 @@ def candidates(train, edges):
             continue
         q, = edges[m]
         for b in edges[q]:
-            for y in children[c]:
+            outputs = joins.get(frozenset((b, c)), ()) if indexed else children[c]
+            for y in outputs:
                 if time[y] > time[p]:
                     yield (b, q, m, c, p, y), depth
 
 
-def scan(values, edges):
+def scan(values, edges, indexed=False):
     """Return all accepted paths and depth-specific subsets, controlling across paths."""
     cut = values.shape[1]//2
     train = values[:, :cut].astype(int)
     tests = []
     count = 0
-    for ids, depth in candidates(train, edges):
+    for ids, depth in candidates(train, edges, indexed):
         count += 1
         b, q, a, c, p, y = (train[i] for i in ids)
         if abs((p == y).mean()-.5) < .1:
