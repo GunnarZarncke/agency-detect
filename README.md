@@ -23,6 +23,7 @@ Each research line is a **standalone package** at the repository root with its o
 | `intention_detect/`, `data_collect/` | Outcome-influence and real-machine intention probes |
 | `uad_handles/` | Handle-aware UAD toy benchmarks for the access-model UAD paper |
 | `uad_worm/` | WormWideWeb / C. elegans UAD application |
+| `uad_renewal/` | Matched intervention benchmark for organizational renewal |
 | `docs/` | Experiment log, findings, paper sources, and documentation index |
 | `results/` | Gitignored experiment artifacts with an index README |
 | `scripts/research/` | Cross-cutting research scripts (e.g. CMI estimator studies) |
@@ -32,7 +33,7 @@ Install packages for development (from repo root):
 ```bash
 pip install -e agency_detect -e learn_agents -e agent_spotlight \
   -e hierarchical_spotlight -e amortized_agency -e intention_detect \
-  -e data_collect -e uad_handles -e uad_worm
+  -e data_collect -e uad_handles -e uad_worm -e uad_renewal
 pytest
 ```
 

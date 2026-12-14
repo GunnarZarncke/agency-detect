@@ -53,6 +53,7 @@ testpaths = [
     "amortized_agency/tests",
     "intention_detect/tests",
     "uad_worm/tests",
+    "uad_renewal/tests",
 ]
 pythonpath = [
     ".",
@@ -65,6 +66,7 @@ pythonpath = [
     "data_collect/src",
     "uad_handles/src",
     "uad_worm/src",
+    "uad_renewal/src",
 ]
 python_files = ["test_*.py"]
 python_classes = ["Test*"]

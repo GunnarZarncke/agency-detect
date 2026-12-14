@@ -280,3 +280,8 @@ Session summary appended to [`conversations/2026-06-06-uad-worm-m2-m6-results.md
   20-animal cohort) both reproduced the negative and were **removed** to keep the folder to one
   Gaussian estimator and the original 8-animal headline. 27 worm tests green.
 
+
+## 2026-12-13 — Organizational renewal
+
+Added [uad_renewal](../uad_renewal/README.md) with six synthetic worlds,
+matched interventions, held-out contrasts and a sensor noise sweep.

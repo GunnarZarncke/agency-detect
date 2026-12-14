@@ -1477,3 +1477,20 @@ PYTHONPATH=. .venv/bin/python scripts/handles/run_scaling_fast.py \
 | Handle-UAD toy benchmark (access-uad paper) | `uad_handles/`, `scripts/handles/` |
 | Multi-agent physics | `learn_agents/physics_pomdp.py` (`roll_cartpole_multi`) |
 | Strict UAD / MI roles | `agency_detect/markov_blanket.py` |
+
+## Matched renewal interventions
+
+[Package and exact commands](../uad_renewal/README.md). With seed 42, 64
+resets and noise SD 0.025, the four-site Pando-like network yielded four
+correct maintenance edges and one closure group. All five controls yielded
+zero edges. The sensitivity sweep pools 10 seeds (0 through 9), six worlds
+and 12 ordered cross-site pairs per world, giving 40 positive and 680 negative
+pairs. Pairs within a world share trials.
+
+| Sensor SD | TP | FP | FN |
+|---:|---:|---:|---:|
+| 0.025 | 40 | 0 | 0 |
+| 0.25 | 40 | 0 | 0 |
+| 0.5 | 39 | 0 | 1 |
+
+The sweep reuses the same underlying worlds at each noise level.
