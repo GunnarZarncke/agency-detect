@@ -379,3 +379,7 @@ The observers receive no job IDs, policy labels or experiment flags.
 [Scaling stress tests](../docs/EXPERIMENTS.md#scaling-under-shared-data-weak-signals-and-alternative-programs)
 use run_stress.py and run_rank.py to separate coverage, false links and
 unresolved pairings on correlated jobs and equivalent programs.
+
+[Joint population experiment](../docs/EXPERIMENTS.md#joint-discovery-in-a-population-of-processes)
+uses run_population.py to compare eight interleaved workflows, shared
+inputs, record pruning, perfect selection and observational twins.

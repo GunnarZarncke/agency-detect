@@ -343,3 +343,8 @@ traced search and paired scaling experiments for shared inputs.
 Measured the effects of shared operand pairs, correlated services,
 weak acquisition and reuse signals, and alternative VM implementations.
 Added an outcome ranking diagnostic with explicit tie abstention.
+
+## 2026-12-14 — Joint population experiment
+
+Measured functional boundaries, selective acquisition and cross-context
+reuse across eight clients. Added paired private-table and format-conversion controls.

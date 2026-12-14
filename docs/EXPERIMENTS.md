@@ -2250,3 +2250,121 @@ lose exact identification. The split implementation distributes input
 construction across two registers, not two independent agents. Forms
 are deliberately chosen stress cases, not a population sample. No result
 here establishes robustness to asynchronous execution or general software.
+
+## Joint discovery in a population of processes
+
+2026-12-14. Reproduce from the repository root with fresh output directories.
+
+```sh
+export OPENBLAS_NUM_THREADS=1 PYTHONPATH=uad_renewal/src:agency_detect/src
+python uad_renewal/scripts/run_population.py --out results/renewal/population_final
+python uad_renewal/scripts/run_population.py --followup --out results/renewal/population_followup
+python -m unittest discover -s uad_renewal/tests
+```
+
+### Data and observer
+
+Each of 20 populations per condition contains eight concurrent client
+workflows. The VM interleaves them in random order within each stage.
+Each of 2,048 synchronized executions draws new binary offsets T[0], T[1].
+Each client uses the common table with probability .35 and otherwise a
+private table. The first call observes A=T[Q]. Afterward a shared bit C
+arrives. The task is to output a value matching Y=T[B] XOR C. Exact
+repeats require Q=B and C=0. C=1 always denotes a new input. The learner
+already knows the XOR rule family and learns a fresh offset. There is
+no persistent learning across rule periods. All clients have delivery,
+write and read records, even for unused answers.
+
+The passive observer sees execution order, binary arrays with independent
+register inversions, shuffled IDs and operand records. It gets no process
+IDs, policy labels, slot assignments, objective or repeat indicator.
+The raw baseline omits operands. The observer assumes aligned samples,
+an ordered DAG, unary copies, a shared context with at least four children,
+and an outcome with two source operands. Hidden tables and randomness
+inside operations are opaque.
+
+Remove high-fanout hubs, compute undirected components and search unary
+responses branching to at least two children. Trace copies back to a
+proposal. Rank compatible later outcomes by training conditional information
+I(A;Y | B,Q,C). Use the highest score. Strip inferred external registers
+B,A,Y from the component to estimate a client. The evaluator's full group
+includes task and service registers but excludes shared inputs. The client
+excludes the three external registers. These graph-defined targets measure
+workflow recovery. They do not independently establish a self-maintaining
+agent boundary.
+
+The first 1,024 samples determine the preferred query for each B and a
+single orientation for comparing each candidate output with Y. Require at
+least four training examples per B,Q cell and .1 bit information contrast
+in each row. Selection requires a provenance path from B to the dispatch,
+a held-out excess match above .05 and a one-sided fixed-margin binary test
+at .01 divided by register count. A transfer flag requires a reply descendant
+that consumes C before the outcome, over .60 held-out agreement in **both**
+C strata using the same orientation, and over .1 bit held-out reply
+information. The final flag requires selection and transfer. This is a
+designed signature. The selection test assumes exchangeability and does
+not calibrate the entire search, especially for sequential feedback.
+
+### Implementations and results
+
+Follow-up seeds 7201–7220. Percentages use actual task coding from the
+evaluator, pooled over held-out examples. The JSON repeat and novel fields
+instead measure oriented agreement split only by C. Use repeat_correct /
+repeat_n and novel_correct / novel_n for the table.
+
+| Client | Implementation | Exact repeat | New input | Selection /20 | Transfer /20 | Both /20 |
+|---|---|---:|---:|---:|---:|---:|
+| Consumer | Deliver first reply and guess independently later | 51.3% | 49.4% | 20 | 0 | 0 |
+| Cache | Return last reply at C=0, otherwise guess | 100% | 50.6% | 20 | 0 | 0 |
+| Passive | Receive externally sampled Q and transform its reply | 100% | 75.4% | 0 | 20 | 0 |
+| Random | Issue own uniform query using B XOR fair noise, transform reply | 100% | 74.2% | 0 | 20 | 0 |
+| Active | Query B with .85 probability and apply cached offset XOR C | 100% | 92.7% | 20 | 20 | 20 |
+| Controller | Reduce dispatch error from .25 to .05 after a tracking miss, then hold last reply | 100% | 10.6% | 20 | 0 | 0 |
+| Prior | Read the cache but compute from private table access | 100% | 92.4% | 20 | 0 | 0 |
+| Distributed | Forward proposal and reply through separate copy stages before applying XOR | 100% | 92.4% | 20 | 20 | 20 |
+
+Consumer, cache, prior and distributed use the same .85 selection policy
+as active. This intentionally matches selection without inferring why it
+occurred. Controller feedback monitors dispatch versus target, not task
+accuracy. The distributed case implements logical handoffs within the VM,
+without independently learning agents or supplied sender identities.
+
+### What changes the conclusion?
+
+- Standard seeds 7101–7120 and follow-up both recovered 120/160 full
+  components, 140/160 client interiors, 160/160 proposal-dispatch-reply
+  triples, 160/160 reply-outcome associations and 100/160 complete role
+  tuples. The consumer's disconnected later guess and passive client's
+  external query split components. Consumer, controller and prior lack
+  the required joint reply-context computation, so their output role
+  is left unassigned. Both positive workflows were recovered exactly.
+- With B shared too, full component recovery fell to 0/160. Each outcome
+  lost both incident edges during hub removal. Pairing by information
+  still recovered 160/160 outcomes and 140/160 client interiors.
+- The frozen VM scan accepted no standard paths. It expects the read
+  before C. Moving the read earlier made it accept active and cache in
+  20/20 each while still missing distributed. The new observer retained
+  active and distributed only. Across five standard seeds the frozen
+  six-view raw search never recovered either positive early triple.
+  Its one winner per view limits population recall.
+- Pruning unused unary leaf records removed the response fork. Initial
+  positives fell from 40/40 to 0/40. The follow-up accepts a non-copy
+  response with one equivalent downstream signal and training information
+  above .1 bit. On fresh pruned traces it recovered 40/40 with no other
+  flags. Pruned group scores are relative to visible registers only.
+- Perfect dispatch removes alternative examples. Both learners retained
+  transfer in 40/40 but produced zero joint flags.
+- Replacing active by a private-table bypass leaves all raw values
+  identical. The missing reply-to-output dependency removed its flag
+  in every seed. Distributed remained positive.
+- Replacing active by a lookup that converts the cached bit to a requested
+  binary format leaves both values and operand IDs identical. This was
+  asserted for all 20 paired runs. Both implementations were flagged
+  20/20. The lookup implements exactly the same function. Different
+  descriptions of its purpose cannot be distinguished in this view.
+  The six ordinary controls therefore do not establish specificity
+  against all routine computation.
+
+These are deliberately matched mechanisms in one rule family. They support
+joint localization of selective cross-context reuse under a structural
+prior. Intent, epistemic necessity and general agent boundaries remain open.
