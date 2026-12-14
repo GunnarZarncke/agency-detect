@@ -357,3 +357,14 @@ The three scripts run_selector.py, run_chain.py and run_software.py use
 anonymous synchronized signals as the primary view. They assume a protocol
 and compare against more informative views separately. check_selection.py
 is a post-hoc diagnostic for the biased-query control. No observer intervenes.
+
+### Discovery without assigned slots
+
+[Free search and selection controls](../docs/EXPERIMENTS.md#discovery-without-assigned-slots)
+compare the original observer with a new periodic signal search.
+`free_discovery.discover(raw)` returns a predictive graph, compatible copies,
+tied information patterns and a held-out selection test. It accepts pulse trains
+with a stable period, aligned start, idle zero and categories 1–3. No telemetry
+or channel labels are required. The optional relay and depth assumptions
+restrict the candidate set. See [identifiability](IDENTIFIABILITY.md) for what
+can be inferred from software traces.

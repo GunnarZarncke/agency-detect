@@ -1858,3 +1858,137 @@ random reply to output, and none for replay or informed, with zero wrong links.
 The simulator supplies these source edges. Only their transitive paths are
 reconstructed. Neither a causal model update nor experimental intent follows
 from the observational signature alone.
+
+## Discovery without assigned slots
+
+2026-12-14. Two separate evaluations isolate the statistical baseline from
+the search over possible interpretations. Commands from the repository root:
+
+```sh
+export OPENBLAS_NUM_THREADS=1 PYTHONPATH=uad_renewal/src:agency_detect/src
+python uad_renewal/scripts/run_free.py
+python uad_renewal/scripts/run_free.py --depth-check --out results/renewal/free_depth
+python -m unittest discover -s uad_renewal/tests
+```
+
+### 1. Selection with known protocol
+
+With the original eight-slot search, learn a preferred query per earlier
+state on 2,048 episodes. On the other 2,048, subtract the match rate
+expected under independent pairing, the dot product of the two empirical
+frequency vectors. Require an excess above .05 and a one-sided permutation
+p ≤ .01 (499 permutations, plus-one correction). The null requires
+exchangeable test assignments. Drift or serial dependence needs a different
+null. All other chain thresholds are unchanged.
+
+Each row uses seeds 2001–2040. Counts out of 40, with seeds paired between
+policies. Only the last two columns include the other chain tests.
+
+| Policy | Selection alone, corrected | Original chain | Corrected chain |
+|---|---:|---:|---:|
+| Learner | 40 | 40 | 40 |
+| Fixed .80/.10/.10 | 0 | 40 | 0 |
+| Fixed .65/.25/.10 | 0 | 40 | 0 |
+| Fixed .55/.40/.05 | 0 | 40 | 0 |
+| Uniform | 0 | 0 | 0 |
+| Recorder | 40 | 0 | 0 |
+| Prior bypass | 40 | 40 | 40 |
+
+The recorder genuinely selects useful queries. Its independent prediction
+fails the reuse tests. The bypass remains observationally identical.
+
+### 2. Search from unlabeled pulses
+
+Each trace has 4,096 cycles. The generator varies the fixed period from
+11 to 20 ticks, chooses eight ordered onsets, varies dwell lengths, recodes
+each column independently, and adds 2–5 distractors including a duplicate
+pair. The original task order remains. The search gets only the matrix.
+It assumes a cycle-aligned start, a periodic activity mask, idle zero and
+one pulse per column per cycle. It learns the period on the training prefix
+and retains onset values. It cannot yet handle variable clocks or dense
+asynchronous logs.
+
+For each column, choose up to two earlier predictors by categorical BIC.
+Keep tied parent sets. Rank earlier pairs B,Q with all joint cells represented
+at least 12 times by mutual information and retain six. For each, consider
+later A,Y connected by a predictive path, optionally conditioning on a signal C
+between them. Maximize the training score
+
+$$
+\sum_{b,q} [p(b,q)-p(b)p(q)] I(A;Y\mid B=b,Q=q,C).
+$$
+
+For the best pattern use each row's maximum conditional information to
+define its preferred Q, then apply the same held-out permutation test.
+Training chooses a single representative of ties favoring later B,Q,
+earlier A and later Y. Equal-score alternatives are logged. The relay
+variant requires an earlier bijective copy of Q after B. This is a
+structural assumption, with no supplied source IDs. Only the selection
+association is tested on held-out data. The graph and information scores
+are fitted on training data. The p-value cannot validate the interpretation
+of the chosen signals.
+
+Seeds 3001–3040. The inferred period was correct for every run. Entries
+count positive selection tests, with specific localization scored separately.
+
+| Mode | Free | Relay | Free, correct B/Q/A and positive |
+|---|---:|---:|---:|
+| Learner | 40 | 40 | 27 |
+| Fixed bias | 40 | 0 | 0 |
+| Uniform | 40 | 0 | 0 |
+| Recorder | 29 | 27 | 27 |
+| Bypass | 40 | 40 | 27 |
+| Twin proposals | 40 | 40 | 27 |
+| Forged logs | 40 | 40 | 27 |
+| Affine learner | 40 | 40 | 40 |
+| Affine random | 0 | 0 | 0 |
+| API learner | 40 | 40 | 40 |
+| API prior | 40 | 40 | 40 |
+| API replay | 40 | 40 | 40 |
+| API random | 0 | 0 | 0 |
+
+In all 80 fixed-bias and uniform runs, free search chose answer and
+memory as B,Q and context and outcome as A,Y. A real association received
+a misleading interpretation. In 13 binary learner runs memory took the
+place of the answer. The relay restriction removes the former failure on
+these seeds but narrows the applicable systems. Every free learner run had
+tied alternatives. The reported localization is for the representative.
+
+The evaluator checks six graph adjacencies across all tied parent sets
+(branch to selector, selector to query, answer to memory, memory and context
+to prediction, prediction to outcome). These are predictive associations.
+The JSON field full also requires positive selection, correct B/Q/A and a
+unique matching source for the true query. It is an evaluator metric,
+unavailable to the observer. Duplicate proposals gave zero unique sources
+and forged proposals gave 40 wrong sources. The API replay retained a
+selection signature while failing graph recovery in all runs.
+
+### 3. Follow-up on path depth
+
+After observing the above failure, freeze an alternative requiring at least
+three predictive edges from A to Y instead of two. No copy prerequisite.
+Compare both depths on fresh paired seeds 4001–4040. The path search
+uses the union of tied graph edges. It need not identify a unique path.
+
+| Mode | Positive depth 2 | Positive depth 3 | No candidate at depth 3 |
+|---|---:|---:|---:|
+| Binary learner | 40 | 40 | 0 |
+| Fixed bias | 40 | 0 | 20 |
+| Uniform | 40 | 0 | 17 |
+| Recorder | 26 | 1 | 15 |
+| Affine learner | 40 | 40 | 0 |
+| Affine random | 0 | 0 | 27 |
+| API learner | 40 | 40 | 0 |
+| API random | 0 | 0 | 33 |
+| API replay | 40 | 0 | 40 |
+| Binary bypass and API prior, each | 40 | 40 | 0 |
+| Duplicate and forged proposals, each | 40 | 40 | 0 |
+
+All three learner families reached 40/40 on the evaluator's combined
+metric at depth three. Binary localization improved from 24 to 40.
+Every learner run still had tied patterns, including the selector/query
+copy. Zero positives can include abstentions. In particular there was
+no depth-three API replay candidate to test. These are fresh seeds of
+known mechanisms. A fused computation or shorter representation could
+break the depth criterion. See [identifiability](../uad_renewal/IDENTIFIABILITY.md)
+for how software provenance can narrow the remaining ambiguity.

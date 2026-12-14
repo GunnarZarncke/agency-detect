@@ -326,3 +326,9 @@ mechanism, and interleaved exchanges with cross-endpoint reuse.
 Added a selector risk bound, adversarial calibration, joint path discovery
 and frozen transfer to a cached API. Fixed bias and informed twins expose
 distinct limitations of the observational signature.
+
+## 2026-12-14 — Periodic signal discovery and selection calibration
+
+Added predictive graph search over recoded pulse trains, independent
+validation of the frequency-preserving selection test and a fresh-seed
+comparison of predictive path depths.
