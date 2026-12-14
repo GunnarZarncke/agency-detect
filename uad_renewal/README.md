@@ -176,3 +176,76 @@ has a separate 0.011 hazard. Stable has no breakdown. Hidden omits the switch.
 The first three seeds were used for development. The report scores seeds
 3–22, with paired controls, and rechecks the original six worlds separately.
 See [results](../docs/EXPERIMENTS.md#maintained-predictive-relationships).
+
+## Steps 4a and 4b — transfer to unseen inputs
+
+Run from the repository root with NumPy. Use a fresh output directory.
+
+```bash
+OPENBLAS_NUM_THREADS=1 PYTHONPATH=uad_renewal/src python uad_renewal/scripts/run_modeling.py --out results/renewal/model_transfer
+```
+
+The runner writes summary.json, individual runs.jsonl with evaluation metadata,
+and reference.json with exact ambiguity counts. For a single blind analysis use
+
+```python
+from uad_renewal.model_world import trace
+from uad_renewal.model_discovery import discover_model
+
+x, reference = trace("affine", "adaptive", seed=5)
+result = discover_model(x)
+```
+
+Each 12-tick episode draws a rule from a shuffled enumeration. There are 12
+passes through the rule set. Inputs and proposed outputs occur at t. The
+environment's answer arrives at t+1. A process may use that answer before
+emitting its next input. Each trace starts at a random offset and contains
+shuffled individual bits for inputs, delayed answers, proposed outputs, table
+contents before each update and independent background. Visible runs include
+rule bits. The process code, query scheduler, validity flags, routing and
+random generator are outside the observation. No cost or intervention labels
+enter discovery. A new episode resets the table to random bits.
+
+In 4a a single observation determines a three-bit XOR mask. In 4b each of
+the 64 two-bit affine maps over GF(2) has four corners whose outputs XOR to
+zero. Any three distinct answers suffice to reconstruct the missing one.
+The fixed process preselects distinct probes. The adaptive process selects
+the previous answer modulo the number of unqueried options as an index into
+their sorted list. Only 4b offers a second probe. Later inputs are random.
+
+Random and scanner processes guess throughout, with random and scheduled
+initial inputs respectively. The recorder writes the same table as the fixed
+learner and guesses throughout. Lookup guesses on unseen inputs. The passive
+learner receives the fixed schedule externally. Informed processes access
+the rule directly, either immediately or after matching the learner's initial
+guesses and table writes. The latter is the delayed control.
+
+### Observer access
+
+- A supplies input bits and paired prediction and response bits with lag one.
+- B supplies the external set, which includes inputs, responses, two distractors
+  and any exposed rule bits. It restricts the search to outward predictions
+  and external context keys.
+- C receives the binary matrix alone. It searches both directions.
+
+B and C select disjoint bit pairs at lags 1–3, permitting inversion. Absolute
+lagged correlation must exceed simultaneous correlation by 0.20. Retain
+pairs within 80% of the strongest correlation at its lag. On the first half
+all observers infer a period (5–18 ticks) from variance in phase agreement,
+align to its steepest drop and split the profile at maximum between-group
+variance. Perfect agreement throughout training is reported separately.
+B and C look for a short key of up to three bits whose repeated values within
+episodes always yield the same answer, requiring over 5% pair coverage.
+
+Freeze these choices for the second half. Count whole-word matches on first
+occurrences of inputs after the inferred split. Transfer requires 24 such
+observations, accuracy at least 65% and at least 30 percentage points above
+early accuracy. Repeated inputs are reported separately. Query gain compares
+held-out second-input accuracy of empirical mode predictors using the first
+input with and without the first answer. These thresholds are exploratory.
+
+The estimator assumes a short lag, recurring episodes, a deterministic key
+and directly comparable bit encodings. It observes transfer in emitted
+predictions. It does not infer a full boundary, recover the learned algorithm
+or establish which registers caused a prediction. See the [experiment
+log](../docs/EXPERIMENTS.md#transfer-to-unseen-inputs).

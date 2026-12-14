@@ -300,3 +300,8 @@ a shared predictive readout, and calibration across held-out seeds.
 
 Added motif-independent observational recovery forecasts with passive, stable,
 hidden-switch and observationally equivalent common-cause controls.
+
+## 2026-12-13 — Observational transfer
+
+Added XOR and affine tasks, anonymous transfer discovery, and paired controls
+for passive observations and delayed use of prior knowledge.

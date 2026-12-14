@@ -1571,3 +1571,43 @@ with visible and hidden activity, had zero eligible runs at 4096 samples
 and 9/12 at 65,536. None yielded selected triples. The Pando-like baseline
 has persistent feedback with fixed coefficients, so a null recovery result
 is compatible with its earlier positive motif score.
+
+## Transfer to unseen inputs
+
+[Steps 4a and 4b, exact command and protocol](../uad_renewal/README.md#steps-4a-and-4b--transfer-to-unseen-inputs).
+Seed 0 was used for development. Seeds 1–20 give 720 traces across nine
+processes, two rule families and two visibility conditions. The three
+observers analyze the same traces. Conditions share seeds and several
+controls share entire observations. The counts below are per 20 seeds.
+
+| Process | XOR transfers | Affine transfers |
+|---|---:|---:|
+| Random, scanner, recorder, lookup, immediately informed (each) | 0 | 0 |
+| Passive, fixed, adaptive, delayed informed (each) | 20 | 20 |
+
+The counts were identical across access levels and rule visibility. In all
+transfer cases C recovered the correct period, offset, input set, matched
+output bits and delay. With implicit rules, its mean new-input accuracy was
+100% in those cases. Lookup achieved 12.55% on new XOR inputs and 99.07%
+on repeats. For affine these figures were 25.45% and 100%. C recovered the
+full lookup interface and timing in 19/20 XOR and 20/20 affine runs. A
+failure to find a correspondence counts as no transfer, distinct from
+successful measurement of low accuracy. The report retains individual statuses.
+
+For blind affine runs with implicit rules, adding the first answer improved
+second-input prediction by 50.65 percentage points on average for adaptive
+queries (seed range 45.95–56.54) and −0.43 points for fixed queries
+(−6.02 to 5.24). Enumeration gives 64 → 16 → 4 → 1 compatible affine rules
+for any three distinct probes and 8 → 1 for XOR. Under a uniform prior both
+affine schedules therefore acquire two bits per distinct probe. Response
+dependence alone gives no evidence that one schedule learns more efficiently.
+
+Every passive trace and every delayed informed trace equalled its fixed
+counterpart bit for bit (80/80 comparisons for each control). The passive
+twin changes who supplies the queries. The delayed twin changes whether
+the predictor consults the table or an already available rule. These routing
+choices are unobserved. Even exposing rule bits supplies no evidence about
+which route was used. Thus the strongest supported claim is that predictive
+correspondence appears on new contexts. Acquisition and ownership of the
+experiment remain ambiguous. A discriminating extension would expose actual
+read/write paths and offer queries with different residual ambiguity.
