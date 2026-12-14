@@ -101,6 +101,7 @@ def population(seed, n=2048, *, perfect=False, coupled=False, twin=False, routin
         ids = {k: order[d[k]] for k in ("b", "q", "sent", "a", "delivery", "store", "write", "m", "p", "y")}
         group = set(ids.values()) - ({order[shared]} if coupled else set())
 
+        ids["same"] = vm.values[d["b"]] == vm.values[d["sent"]]
         ids["correct"] = vm.values[d["p"]] == vm.values[d["y"]]
         ids.update(c=order[c], group=group, client=group-{ids["a"], ids["y"], ids["b"]})
         truth[mode] = ids
