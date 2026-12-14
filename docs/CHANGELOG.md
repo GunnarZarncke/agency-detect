@@ -337,3 +337,9 @@ comparison of predictive path depths.
 
 Added an operand-recording register machine, multiscale signal baseline,
 traced search and paired scaling experiments for shared inputs.
+
+## 2026-12-14 — Software scaling stress tests
+
+Measured the effects of shared operand pairs, correlated services,
+weak acquisition and reuse signals, and alternative VM implementations.
+Added an outcome ranking diagnostic with explicit tie abstention.

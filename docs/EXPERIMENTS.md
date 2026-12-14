@@ -2118,3 +2118,135 @@ this family. The indexed version has linear candidate growth because
 the second operand discriminates jobs. Repeated pairs could restore
 quadratic growth. The VM shares no other resources or hidden state across
 jobs. The observed sample threshold depends on the clean, strong signal.
+
+## Scaling under shared data, weak signals and alternative programs
+
+2026-12-14. Frozen trace_search from 1f11f88. Repeat from repository
+root with fresh output directories. Plotting is optional.
+
+```sh
+export OPENBLAS_NUM_THREADS=1 PYTHONPATH=uad_renewal/src:agency_detect/src
+python uad_renewal/scripts/run_stress.py
+python uad_renewal/scripts/run_rank.py
+python uad_renewal/scripts/plot_stress.py
+python -m unittest discover -s uad_renewal/tests
+```
+
+The two runners wrote 4,860 and 180 observer records, respectively.
+Paired views and policies share seeds. A match means that the exact
+six-register tuple was returned, even in controls. For raw data only
+the first three registers are scored. A match does not imply uniqueness.
+The observer receives execution order and opaque values, plus register
+operands for the traced views. No probing by the observer.
+
+### Shared dependencies
+
+Seeds 6101–6105, 1,024 executions, all jobs select correctly with probability
+.85 and use the reply. Median indexed search time in ms and candidate counts:
+
+| Jobs | Private | Shared mask | Shared input and mask |
+|---:|---:|---:|---:|
+| 4 | .38 / 4 | .38 / 4 | .43 / 16 |
+| 16 | 1.49 / 16 | 1.38 / 16 | 2.49 / 256 |
+| 64 | 5.70 / 64 | 5.92 / 64 | 25.02 / 4,096 |
+
+All paths were recovered without extra links with independent tables.
+The index enumerates the product of matching predictions and outcomes
+per operand pair. Sharing both operands restores quadratic growth. Broad
+search examined 6,112 candidates in 34.15 ms at 64 doubly shared jobs.
+
+For 16 doubly shared jobs, each job independently draws from one common
+table with probability h per invocation and otherwise uses a private table.
+Two jobs share it with probability h². The index recovered all 80 designated
+links at each level, with these additional links and unique matches:
+
+| h | Extra links | Unique correct /80 |
+|---:|---:|---:|
+| 0, .25, .50 | 0 | 80 |
+| .65 | 281 | 10 |
+| .75 | 1,043 | 0 |
+| .90, 1 | 1,200 | 0 |
+
+An extra link is a pairing with a different simulated job. Such links can
+carry genuine predictive information. At h=1 the job-specific pairing is
+conventional given identical outcomes up to recoding. Execution order in
+the simulator is aligned, but matching by job order is outside the detector.
+
+**Follow-up.** On seeds 6401–6405, rank indexed hits per five-register
+prefix by absolute prediction–outcome agreement over the entire trace,
+retaining only unique maxima. This diagnostic assumes the correct outcome
+is most predictive, reuses observations and supplies no independent
+significance test. At h=.99:
+
+| Jobs | 256 executions | 1,024 executions | 4,096 executions |
+|---:|---:|---:|---:|
+| 4 | 14/0/6 | 20/0/0 | 20/0/0 |
+| 16 | 41/9/30 | 79/0/1 | 80/0/0 |
+| 64 | 107/55/158 | 302/7/11 | 320/0/0 |
+
+Entries are correct/wrong/unresolved, including missing hits. At h=1
+every pairing was unresolved. At h=.75 and .95 all 320 were correct at
+64 jobs and 1,024 executions. In original coding expected within-job
+agreement is .925 and cross-job agreement is .5 + .425 h². The expected
+gap collapses as h approaches one.
+
+### Signal strength
+
+Seeds 6201–6240, one job, broad observer, one factor varied at a time.
+s is the probability of choosing the target. r is the probability of
+using the reply instead of an independent fair fallback inside an opaque
+operation. The logged operands remain identical even at r=0. Entries
+count accepted tuples out of 40. Defaults s=.85 and r=1.
+
+| Factor | 128 | 512 | 2,048 | 8,192 |
+|---|---:|---:|---:|---:|
+| s=.50 | 0 | 0 | 0 | 0 |
+| s=.525 | 0 | 4 | 2 | 0 |
+| s=.55 | 0 | 12 | 24 | 20 |
+| s=.575 | 0 | 25 | 40 | 40 |
+| s=.60 | 2 | 36 | 40 | 40 |
+| s=.70 | 27 | 40 | 40 | 40 |
+| s=.85 | 20 | 40 | 40 | 40 |
+| s=.95 | 1 | 33 | 40 | 40 |
+| s=1 | 0 | 0 | 0 | 0 |
+| r=0 | 1 | 0 | 0 | 0 |
+| r=.10 | 3 | 1 | 0 | 0 |
+| r=.20 | 10 | 11 | 6 | 0 |
+| r=.25 | 14 | 19 | 30 | 29 |
+| r=.30 | 18 | 35 | 40 | 40 |
+| r=.50, .75, 1 | 20 | 40 | 40 | 40 |
+
+The fixed .05 selection margin requires s>.55 in the population. Each
+rare branch/query cell has expected training count n(1−s)/4 and needs
+four samples. Perfect selection never provides alternatives. The .10
+agreement margin needs sr/2 ≥ .10 in the population, or r ≥ .2353 at
+s=.85. These are detector thresholds. Small samples can cross them by
+chance, including one acceptance with zero actual reuse. Forty seeds give
+limited precision (40/40 has Wilson 95% lower endpoint about 91%).
+
+### Alternative program structures
+
+Seeds 6301–6320, 1,024 executions per program. Each entry counts live
+matches out of 20. The prior control bypasses memory while reproducing
+the complete raw trace. The random control chooses independently.
+Raw coarse depth two was selected for comparison from the previous study.
+
+| Implementation | Broad | Indexed | Raw coarse depth 2 |
+|---|---:|---:|---:|
+| Direct, inverted, eight copies, XOR-composed input (each) | 20 | 20 | 20 |
+| Earlier mask | 0 | 0 | 0 |
+| Input alias at outcome | 20 | 0 | 20 |
+| Mask alias at outcome | 0 | 0 | 20 |
+| Relayed query | 0 | 0 | 0 |
+| Mask then unmask reply | 0 | 0 | 20 |
+| Three-operand outcome | 20 | 0 | 20 |
+| Earlier mask, relay, masking and alias together | 0 | 0 | 0 |
+
+Broad and indexed searches returned no hits on prior or random programs.
+Raw coarse depth two matched the prior in all the same rows as the live
+program, with no correct triples on random controls. The relay is scored
+at the dispatched copy, so collapsing it to the original proposal can
+lose exact identification. The split implementation distributes input
+construction across two registers, not two independent agents. Forms
+are deliberately chosen stress cases, not a population sample. No result
+here establishes robustness to asynchronous execution or general software.
