@@ -8,7 +8,7 @@ POLICIES = ("consumer", "cache", "passive", "random", "active", "controller",
             "prior", "distributed")
 
 
-def population(seed, n=2048, *, perfect=False, coupled=False, twin=False):
+def population(seed, n=2048, *, perfect=False, coupled=False, twin=False, routine=False, late=False):
     rng = np.random.default_rng(seed)
     vm = Machine()
     def bits():
@@ -64,11 +64,15 @@ def population(seed, n=2048, *, perfect=False, coupled=False, twin=False):
         if d["mode"] == "distributed":
             write = vm.step(np.copy, write)
         d.update(a=a, write=write)
-    c = put(bits())
+    context = bits()
+    if late:
+        for i in stage():
+            clients[i]["read"] = vm.step(np.copy, clients[i]["write"])
+    c = put(context)
     for i in stage():
         d = clients[i]
         mode, table, guess = d["mode"], d["table"], d["guess"]
-        m = vm.step(np.copy, d["write"])
+        m = d["read"] if late else vm.step(np.copy, d["write"])
         if mode == "consumer":
             # The first response was delivered immediately. No cross-call use.
             p = vm.step(lambda z: guess ^ z, c)
@@ -76,6 +80,10 @@ def population(seed, n=2048, *, perfect=False, coupled=False, twin=False):
             p = vm.step(lambda x, z: np.where(z == 0, x, guess), m, c)
         elif mode == "controller":
             p = vm.step(np.copy, m)
+        elif mode == "active" and routine:
+            # Convert the input bit to a requested output convention.
+            formats = np.array([[0, 1], [1, 0]], dtype=np.int8)
+            p = vm.step(lambda x, z: formats[z, x], m, c)
         elif mode == "prior" or (mode == "active" and twin):
             p = vm.step(lambda x, z: table[x, np.arange(n)] ^ z, d["sent"], c)
         else:
@@ -93,6 +101,7 @@ def population(seed, n=2048, *, perfect=False, coupled=False, twin=False):
         ids = {k: order[d[k]] for k in ("b", "q", "sent", "a", "delivery", "store", "write", "m", "p", "y")}
         group = set(ids.values()) - ({order[shared]} if coupled else set())
 
+        ids["correct"] = vm.values[d["p"]] == vm.values[d["y"]]
         ids.update(c=order[c], group=group, client=group-{ids["a"], ids["y"], ids["b"]})
         truth[mode] = ids
     return trace, truth, vm.values[c]
