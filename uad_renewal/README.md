@@ -383,3 +383,8 @@ unresolved pairings on correlated jobs and equivalent programs.
 [Joint population experiment](../docs/EXPERIMENTS.md#joint-discovery-in-a-population-of-processes)
 uses run_population.py to compare eight interleaved workflows, shared
 inputs, record pruning, perfect selection and observational twins.
+
+[Provenance-constrained information search](../docs/EXPERIMENTS.md#provenance-constrained-information-dependency-search)
+uses info_search.discover to return physical register paths and optional
+one- or two-operand reconstruction witnesses. Run run_info.py and
+run_info_rank.py for paired sweeps and the outcome-ranking diagnostic.

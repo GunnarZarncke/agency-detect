@@ -2368,3 +2368,124 @@ without independently learning agents or supplied sender identities.
 These are deliberately matched mechanisms in one rule family. They support
 joint localization of selective cross-context reuse under a structural
 prior. Intent, epistemic necessity and general agent boundaries remain open.
+
+## Provenance-constrained information-dependency search
+
+2026-12-15. From repository root with fresh output directories. Plot optional.
+
+```sh
+export OPENBLAS_NUM_THREADS=1 PYTHONPATH=uad_renewal/src:agency_detect/src
+python uad_renewal/scripts/run_info.py
+python uad_renewal/scripts/run_info_rank.py
+python uad_renewal/scripts/plot_info.py
+python -m unittest discover -s uad_renewal/tests
+```
+
+The main sweep produced 11,880 paired method records on 3,960 workloads.
+The follow-up produced 100 ranking records. The observer sees operand
+edges and recoded register values. No job IDs or interventions. The broad
+and indexed baselines are frozen trace_search.scan from 4e49beb. The
+specialized population observer is a separate earlier comparison.
+
+### Search contract
+
+Compute transitive ancestors. Within an ancestry chain, represent exact
+copies and binary inversions on the training half by their earlier source.
+Retain the physical graph and report the last equivalent dispatch before
+the reply. Do not equate unrelated registers because their values coincide.
+
+Search incomparable ancestors B,C shared by candidate prediction P and
+outcome Y. Seek a chain from B through Q and A to P, where Q is outside
+Y's ancestry and A and C are incomparable. P and Y need no fixed execution
+order. Intervening computations can have arbitrary arity. This is still
+a hypothesis about information paths and visible common inputs.
+
+Retain the old training filters (four observations per B,Q cell, absolute
+agreement advantage .10, conditional information contrast .10 bit in each
+B row) and held-out selection test (excess above .05, one-sided exact
+binary tail at .01 divided by training survivors). Also require consistent
+orientation with agreement above .60 in both held-out C strata and empirical
+I(A;P | C) above .01 bit. The p-value addresses selection only. The new
+transfer checks affect comparisons with frozen baselines. A separate
+diagnostic fits a lookup on one or two direct operands of P to recover A
+with complete support, at least four training samples per cell, zero
+training errors and zero held-out errors. This witness is optional.
+Neither reachability nor a fitted lookup proves semantic necessity.
+
+### Representation and population
+
+Seeds 8101–8120, 1,024 samples per single program. On the original 11
+forms the exact six-register scores were 80/220 indexed, 120/220 broad
+and 220/220 transitive. All 220 transitive matches were unique and no
+extra links were returned. These forms informed development. On all 14
+forms the transitive search returned zero links on 280 prior and 280
+random-query controls. The following extensions were added after freezing
+the new detector. Neither old detector recovered any.
+
+| Form | Exact out of 20 | Smallest direct witness |
+|---|---:|---|
+| Original mask, then decode | 20 | One decoded operand |
+| Fused masked reply and key | 20 | Two operands |
+| Fused three shares | 20 | None within two |
+| Independently registered copy of context | 0 | No candidate |
+
+In the last case equal-valued roots lack a visible common source. This
+conservative miss is a consequence of the provenance requirement. The
+three-share case distinguishes evidence of reuse from reconstructing a
+representation. No intermediate plaintext copy was required.
+
+In the 2,048-sample population the transitive search recovered both live
+workflows in 40/40 opportunities per standard, coupled, pruned and
+rescheduled condition, with no extras. Both frozen VM scans found zero
+standard paths. The previous population-specific method already recovered
+40/40 there. In the bypass substitution only the distributed workflow was
+found (20/20). Equivalent lookup conversion retained its flag, as intended.
+Perfect selection gave 0/40 because there was no contrasting choice.
+The population score checks exact workflow tuples, not group boundaries.
+
+### Scaling
+
+Seeds 8201–8205. Median in-process wall time in ms, excluding simulation
+and scoring. Execution order rotated across methods. Single shared input,
+1,024 executions per job. No incorrect paths, 480/480 recovered at 256 jobs
+by all methods.
+
+| Jobs | Indexed | Broad | Transitive |
+|---:|---:|---:|---:|
+| 8 | .60 | .91 | 1.28 |
+| 16 | 1.09 | 2.27 | 2.19 |
+| 32 | 2.51 | 8.33 | 4.96 |
+| 64 | 5.22 | 25.86 | 9.22 |
+| 128 | 9.17 | 101.97 | 19.56 |
+| 256 | 22.98 | 392.64 | 37.72 |
+
+At 256 independent jobs medians were 18.16, 20.57 and 42.16 ms respectively.
+The new index enumerates ancestor pairs per register. Sparse shallow
+traces keep this inexpensive. Deep graphs can require quadratic ancestry
+storage and cubic pair enumeration before path comparisons.
+
+With both inputs shared, 64 live jobs and independent tables, transitive
+search took 95.55 ms with no extras. At .75 shared-table probability it
+took 1,274 ms, retained 320/320 designated paths and added 27,533
+cross-job links versus 17,510 indexed and 22,470 broad. Zero uniquely
+paired replies remained. Peer predictions can also serve as apparent
+outcomes when they share ancestors. The evaluator counts these as extras
+even if genuinely predictive.
+
+Fresh post-hoc ranking (seeds 8401–8420, 16 jobs, 1,024 executions)
+used maximum absolute agreement over the full trace per five-register
+prefix, abstaining on ties. Correct/wrong/unresolved out of 320 were
+320/0/0 at shared-table probabilities 0, .75 and .95, 313/2/5 at .99,
+and 0/0/320 at 1. This assumes one intended outcome and is a diagnostic
+using the same data, not independent evidence for a unique source.
+
+### Samples and signal strength
+
+On the eight-program mix (seeds 8101–8120) all three methods recovered
+1, 26, 59, 60, 60, 60 and 60 of 60 paths at 64, 128, 256, 512, 1,024,
+4,096 and 16,384 executions respectively. The separate strength sweep
+repeats the prior grid with seeds 8301–8340. At 8,192 executions .55
+selection yielded 18/40, .575 yielded 40/40 and perfect selection 0/40
+for all methods. At .25 reuse the new search recovered 17/40 versus
+33/40 for both baselines. At .30 all reached 40/40. The stricter
+two-context test costs sensitivity near the fixed agreement threshold.

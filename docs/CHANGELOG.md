@@ -348,3 +348,8 @@ Added an outcome ranking diagnostic with explicit tie abstention.
 
 Measured functional boundaries, selective acquisition and cross-context
 reuse across eight clients. Added paired private-table and format-conversion controls.
+
+## 2026-12-15 — Transitive information search
+
+Replaced direct operand matching in a separate observer with ancestry
+search and measured representation recovery, cost and competing links.
