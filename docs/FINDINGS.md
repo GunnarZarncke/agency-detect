@@ -177,3 +177,55 @@ functional question fixed, compare event definitions and thresholds on
 development data, and evaluate once on held-out mechanisms. Causal attribution
 should remain explicitly unresolved whenever observationally equivalent
 common-cause models are available.
+
+## Modeling and transfer in small computational processes
+
+The 4a/4b experiments in the [transfer log](EXPERIMENTS.md#transfer-to-unseen-inputs)
+test whether anonymous observations reveal a learned predictive correspondence.
+They use eight XOR masks and 64 affine maps over two-bit vectors. The detector
+recovers the paired bit relationships, timing and input context on transfer
+traces. Across 20 seeds per condition, it detects transfer in 20/20 passive,
+fixed, adaptive and delayed-informed traces for both tasks. It detects none in
+random, scanning, recording, lookup or immediately informed controls. These
+counts were unchanged when rule bits were exposed or omitted and across
+observer access levels A, B and C.
+
+The result demonstrates a narrow signature of **using information that
+supports predictions on unseen inputs**. It does not show that the system
+acquired the information through experimentation. Passive and active learners
+can have exactly equal observations, as can a learner and a previously
+informed system that delays use of its knowledge. In the affine task,
+adaptive and fixed query sequences reduce the compatible rule set identically
+from 64 to 16 to 4 to 1. Response dependent query choice is detectable, but
+this environment gives it no information advantage.
+
+### Limitations
+
+- The environment is deterministic, tiny and deliberately structured. It
+  uses bitwise functions with short periods and recurring episodes. The
+  discovery procedure assumes binary variables, short lags, repeated contexts
+  and near-exact bit correspondence.
+- The positive process and transfer threshold are known by construction.
+  The result does not establish robustness to noisy responses, changing rules,
+  distributed encodings, nonlinear representations or long delays.
+- Multiple bits are analyzed as candidate variables although they encode
+  compact vector functions. Correctly recovering bit correspondences does not
+  by itself establish the system's internal representation of a vector rule.
+- Exact observational twins prove a specific attribution limit. They do not
+  show that all realistic experimental learners are observationally
+  indistinguishable. They do show that this dataset cannot identify who chose
+  the query or whether knowledge was learned, supplied externally or present
+  beforehand.
+- Query adaptation is not evidence of information seeking. Since the affine
+  queries provide equal expected information under the uniform rule prior,
+  the adaptive schedule has no acquisition advantage in this benchmark.
+- The control comparison and thresholds are part of the simulator design.
+  Twenty seeds per cell measure variation within these rules, not generality
+  across mechanisms. No real AI traces have been evaluated.
+
+A useful next test should make query informativeness depend on previous
+responses. It should retain paired processes with equal observable traces
+where attribution is impossible, while introducing other processes whose
+query choices predictably reduce the remaining set of possible rules.
+The aim would be to detect this functional difference without supplying the
+rule family, variable roles or information objective to inference.
