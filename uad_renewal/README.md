@@ -1,65 +1,62 @@
-# Discovery of organizational renewal
+# Observational discovery of organizational renewal
 
-This standalone handle-based UAD experiment follows sections 3 and 8 of
-*Discovering unfamiliar agents and living organization*. It tests six operational
-questions in the first six synthetic worlds. No package installation is needed
-with NumPy available. From the repository root run
+Run from the repository root with NumPy installed.
 
 ```bash
 PYTHONPATH=uad_renewal/src python uad_renewal/scripts/run_benchmark.py
-PYTHONPATH=uad_renewal/src python uad_renewal/scripts/sweep_noise.py
+OPENBLAS_NUM_THREADS=1 PYTHONPATH=uad_renewal/src python uad_renewal/scripts/sweep_noise.py
 PYTHONPATH=uad_renewal/src python -m unittest discover -s uad_renewal/tests -v
 ```
 
-The runner writes one NPZ per world and report.json in results/renewal/first_six/.
-Choose a fresh directory with --out for another run. Defaults are --seed 42,
---repeats 64 and --noise 0.025 (Gaussian standard deviation in sensor units).
-Replay discovery by passing the NPZ readings array to discover(). The case name
-and planted edges are used only in simulation and evaluation.
+The first command writes raw NPY matrices and a separate report.json under
+results/renewal/observational/. Choose a fresh --out directory for a rerun.
+Defaults are --seed 42, --steps 4096 and --noise 0.025. Each NPY file can be
+analyzed alone with `discover(np.load(path))`. The report includes evaluation
+labels and must stay outside inference. The old [matched trial reference](reference/)
+is isolated from the package and uses different dynamics.
 
-## Worlds and observations
+## Information boundary
 
-Four sites have a randomized latent ordering. A delay line passes a mark along
-that order. Passive sites relax to equilibrium. Common forcing synchronizes
-independent sites. An external constructor replenishes copies every four steps.
-Autocatalysis grows each site independently at 4% per step. In the Pando-like
-ring, each donor supplies one neighbor, replacing 18% of its deficit per step
-at nominal supply. At step four a cohort turns over, losing 35% capacity and
-inheriting a donor mark. This is a stylized positive control.
+Each run is one uninterrupted trajectory after burn-in. Four anonymous binary
+processes switch on and off stochastically and load the system. They can look
+like interventions. The detector sees their values only in the visible condition.
+The hidden condition drops those columns from the same trajectory. All columns
+are shuffled together. No names, site IDs, roles, trial boundaries, purpose,
+matched pairs, or simulator parameters are supplied. The detector sees each
+matrix separately. Only evaluation pairs results or consults the planted links.
 
-The axes are protocol, independent reset, time (1, 2, 4, 8, 16), site and
-channel. Output and carrier are measured before each update. Capacity response,
-cumulative material added, mark and replacement fraction are measured after.
-All 41 protocols run on each reset with matched initial conditions and shocks.
-Protocol columns give the site initially damaged (80% loss), site isolated from
-supplying output, external unit supply bypass flag, site initially marked and
-site muted. Site -1 means no operation. Isolation, bypass and muting last the
-whole run. No missing observations or adaptive assignment are simulated.
+The six worlds are a delay line, passive relaxation, common forcing, external
+copy replenishment, saturating autocatalysis and a Pando-like donor ring.
+Continuous channels represent deviations around equilibrium. The ring models
+deficit signaling, donor output, rebuilding and diffusion of a persistent trait.
+It has fixed sites and no explicit birth or death. The transfer task therefore
+tests predictive propagation of a trait, with no evidence about descendants.
 
-## Interpretation
+## Blind estimator and interpretations
 
-Each contrast must exceed 0.1 in the screening half and clear 0.1 after
-subtracting two standard errors in the independent confirmation half. The
-report stores both means and confirmation SEs. This heuristic has no
-multiple-testing guarantee. Empty sets mean insufficient evidence.
+Fit a one-step vector autoregression with unit ridge penalty after standardizing
+on the first half. On the second half compute each predictor's contribution
+to each response as the increase in mean squared prediction error when refitting
+without that predictor. A rank-one matrix identity implements exact refits.
+This changes a statistical model only. No simulated trajectory is modified.
+Retain gains above 0.005 standardized variance units. Report the full gains,
+weights, directed graph and strongly connected components.
 
-| Output | Operational evidence |
+| Target | Observational candidate |
 |---|---|
-| Continuity | Transferred mark retained at step 16 with a responsive recipient |
-| Integrated control | Another site increases immediate output after local damage |
-| Renewal | Recovery and excess construction after damage, both impaired by donor isolation, with response rescued by bypass |
-| Closure | Nontrivial strongly connected components of inferred renewal links |
-| Transmission | Donor mark observed elsewhere at step four during recipient turnover |
-| Communication | Compensation decreases under muting beyond its undamaged effect |
+| Continuity | Variable whose own lag adds predictive information |
+| Integrated control | Negative feedback cycle of length two to four |
+| Renewal | Positive link from one feedback circuit's state into another's rebuilding stage |
+| Closure | Strongly connected group of inferred support relations between circuits |
+| Transmission | Positive predictive edge between two self-predictive variables |
+| Communication | Second edge of a four-stage circuit oriented at its inhibitory edge |
 
-Pairs point from donor to recipient for maintenance and marks, and from
-disturbed site to responder for compensation and communication. Early mark
-movement is recorded separately so the delay line can show causal effects.
+The graph inference is generic. The interpretation imposes a strong prior.
+A circuit has the form state → signal → output → rebuilding → state with
+only the first edge negative. This matches the positive simulator by design.
+Changing signs, sampling rate or mechanism can break the mapping. External
+replenishment also creates negative feedback. Delay and shared drivers mimic
+transfer. No candidate establishes causal function, agency or a unique boundary.
 
-The observer receives calibrated sites, channels and operations. It infers
-links but does not learn those coordinates or identify organisms from raw
-signals. Compensation alone cannot establish successful regulation. A mark
-can persist without preserving organization. Closure is conditional on the
-tested repair mechanisms. Only cross-site renewal edges have quantitative
-ground-truth scoring. The six cases share one positive topology, so additional
-seeds probe noise and permutation sensitivity within that design.
+The [experiment log](../docs/EXPERIMENTS.md#observational-renewal) reports
+edge recovery for three proxies. The other three are exploratory diagnostics.

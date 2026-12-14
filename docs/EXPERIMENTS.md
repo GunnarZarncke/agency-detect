@@ -1480,7 +1480,7 @@ PYTHONPATH=. .venv/bin/python scripts/handles/run_scaling_fast.py \
 
 ## Matched renewal interventions
 
-[Package and exact commands](../uad_renewal/README.md). With seed 42, 64
+[Historical reference and exact commands](../uad_renewal/reference/README.md). With seed 42, 64
 resets and noise SD 0.025, the four-site Pando-like network yielded four
 correct maintenance edges and one closure group. All five controls yielded
 zero edges. The sensitivity sweep pools 10 seeds (0 through 9), six worlds
@@ -1494,3 +1494,24 @@ pairs. Pairs within a world share trials.
 | 0.5 | 39 | 0 | 1 |
 
 The sweep reuses the same underlying worlds at each noise level.
+
+## Observational renewal
+
+[Commands and assumptions](../uad_renewal/README.md). Each row pools six
+worlds and seeds 0–9 with 4096 time steps per trajectory. Counts are TP/FP/FN
+for directed proxy links. Visible and hidden runs share continuous samples.
+
+| Noise SD | Activity | Renewal | Communication | Transmission |
+|---:|---|---|---|---|
+| .025 | visible | 40/0/0 | 40/0/0 | 40/70/0 |
+| .025 | hidden | 40/0/0 | 40/0/0 | 40/30/0 |
+| .100 | visible | 40/0/0 | 40/0/0 | 40/112/0 |
+| .100 | hidden | 40/0/0 | 40/0/0 | 40/76/0 |
+| .250 | visible | 40/38/0 | 40/28/0 | 40/350/0 |
+| .250 | hidden | 40/27/0 | 40/23/0 | 40/317/0 |
+
+Visibility adds possible edges, including edges from common forcing. At low
+noise the delay line contributes three transfer false positives per seed.
+The visible common driver contributes four more. The positive topology was
+used to design the motif interpretation. This measures within-design recovery.
+The earlier matched-trial numbers concern a different simulator and estimand.

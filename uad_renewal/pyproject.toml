@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "uad-renewal"
 version = "0.1.0"
-description = "Matched intervention benchmark for organizational renewal"
+description = "Observational benchmark for organizational renewal"
 readme = "README.md"
 requires-python = ">=3.8"
 dependencies = [

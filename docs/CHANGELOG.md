@@ -285,3 +285,8 @@ Session summary appended to [`conversations/2026-06-06-uad-worm-m2-m6-results.md
 
 Added [uad_renewal](../uad_renewal/README.md) with six synthetic worlds,
 matched interventions, held-out contrasts and a sensor noise sweep.
+
+## 2026-12-13 — Observational renewal benchmark
+
+Made continuous, anonymous time series the sole discovery input. Added paired
+activity visibility conditions and isolated matched trials under reference/.

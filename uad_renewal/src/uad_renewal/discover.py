@@ -1,68 +1,69 @@
-"""Operational contrasts. No case names or latent topology enter inference."""
+"""Blind, conditional one-step prediction on a single time series."""
 import numpy as np
 
-from .world import N, SHAM, protocols
+
+def discover(x, threshold=.005):
+    x = np.asarray(x, dtype=float)
+    if x.ndim != 2 or len(x) < 12 or not np.isfinite(x).all():
+        raise ValueError("Expected a finite time-by-variable matrix")
+    cut = len(x) // 2
+    z = (x - x[:cut].mean(0)) / np.maximum(x[:cut].std(0), 1e-10)
+    train, target = z[:cut-1], z[1:cut]
+    valid, future = z[cut:-1], z[cut+1:]
+    precision = np.linalg.inv(train.T @ train + np.eye(x.shape[1]))
+    weights = precision @ train.T @ target
+    error = future - valid @ weights
+    # Rank-one ridge deletion gives the exact fit excluding each predictor.
+    residual = (valid @ precision) / precision.diagonal()
+    gain = (2 * weights * (residual.T @ error) / len(error)
+            + weights**2 * (residual**2).mean(0)[:, None])
+    adjacency = gain > threshold
+    persistent = np.flatnonzero(adjacency.diagonal()).tolist()
+    np.fill_diagonal(adjacency, False)
+    groups = components(adjacency)
+    edges = np.argwhere(adjacency).tolist()
+    # Enumerate signed feedback loops up to four edges, modulo cyclic rotation.
+    loops = []
+
+    def extend(path, sign):
+        for j in np.flatnonzero(adjacency[path[-1]]).tolist():
+            polarity = sign * np.sign(weights[path[-1], j])
+            if j == path[0] and polarity < 0:
+                loops.append(path)
+            elif len(path) < 4 and j > path[0] and j not in path:
+                extend(path + [j], polarity)
+
+    for i in range(len(adjacency)):
+        extend([i], 1)
+    # Orient a four-stage feedback candidate at its unique inhibitory edge.
+    circuits = []
+    for loop in loops:
+        if len(loop) == 4:
+            negative = [k for k, i in enumerate(loop) if weights[i, loop[(k+1) % 4]] < 0]
+            if len(negative) == 1:
+                k = negative[0]
+                circuits.append(loop[k:] + loop[:k])
+    support = np.zeros_like(adjacency)
+    renewal = set()
+    for source, *_ in circuits:
+        for dest, _, _, builder in circuits:
+            if source != dest and adjacency[source, builder] and weights[source, builder] > 0:
+                support[source, dest] = True
+                renewal.add((source, builder))
+
+    retained = set(persistent)
+    transfers = [(i, j) for i, j in edges if i in retained and j in retained
+                 and weights[i, j] > 0]
+    return dict(edges=edges, groups=groups, continuity=persistent,
+                integrated_control=loops, renewal=sorted(renewal),
+                closure=components(support), transmission=transfers,
+                communication=sorted({(s, o) for _, s, o, _ in circuits}),
+                gain=gain.tolist(), weights=weights.tolist())
 
 
-def discover(readings, threshold=.1):
-    trials = dict(zip(protocols(), readings))
-    sham = trials[SHAM]
-    split = len(sham) // 2
-    evidence = []
-    links = []
-    reach = np.eye(N, dtype=bool)
-
-    def test(name, src, dst, values):
-        confirm = values[split:]
-        mean = confirm.mean()
-        se = confirm.std(ddof=1) / np.sqrt(len(confirm))
-        screen = values[:split].mean()
-        passed = bool(screen > threshold and mean - 2 * se > threshold)
-        evidence.append(dict(test=name, source=src, target=dst, screen=float(screen),
-                             mean=float(mean), se=float(se), passed=passed))
-        return passed
-
-    for i in range(N):
-        hurt = trials[i, -1, False, -1, -1]
-        tag = trials[-1, -1, False, i, -1] - sham
-        muted = trials[i, -1, False, -1, i]
-        quiet = trials[-1, -1, False, -1, i]
-        test("turnover", i, i, sham[:, 2, i, 5])
-        test("late_response", i, i, sham[:, -1, i, 0])
-        recovery = test("recovery", i, i, hurt[:, -1, i, 0] - hurt[:, 0, i, 0])
-        material = test("construction", i, i, hurt[:, -1, i, 1] - sham[:, -1, i, 1])
-        for j in range(N):
-            if i == j:
-                continue
-            cut = trials[i, j, False, -1, -1]
-            rescue = trials[i, j, True, -1, -1]
-            loss = test("support", j, i, hurt[:, -1, i, 0] - cut[:, -1, i, 0])
-            build = test("build_loss", j, i, hurt[:, -1, i, 1] - cut[:, -1, i, 1])
-            restored = test("rescue", j, i, rescue[:, -1, i, 0] - cut[:, -1, i, 0])
-            if recovery and material and loss and build and restored:
-                links.append((j, i))
-                reach[j, i] = True
-            test("compensation", i, j, hurt[:, 0, j, 3] - sham[:, 0, j, 3])
-            test("signal", i, j, (hurt[:, 0, j, 3] - muted[:, 0, j, 3])
-                 - (sham[:, 0, j, 3] - quiet[:, 0, j, 3]))
-            test("early_trace", i, j, tag[:, 0, j, 2])
-            test("transfer", i, j, tag[:, 2, j, 2])
-            test("retention", i, j, tag[:, -1, j, 2])
-
-    for k in range(N):
-        reach |= reach[:, k, None] & reach[k, None, :]
-    groups = sorted({tuple(np.flatnonzero(row).tolist()) for row in reach & reach.T
+def components(adjacency):
+    paths = adjacency.copy()
+    for k in range(len(paths)):
+        paths |= paths[:, k, None] & paths[k, None, :]
+    return sorted({tuple(np.flatnonzero(row).tolist()) for row in paths & paths.T
                      if row.sum() > 1})
-
-    def edges(name):
-        return {(e["source"], e["target"]) for e in evidence
-                if e["test"] == name and e["passed"]}
-
-    control = edges("compensation")
-    transmission = {(i, j) for i, j in edges("transfer") if (j, j) in edges("turnover")}
-    continuing = {(i, j) for i, j in edges("retention") & transmission
-                  if (j, j) in edges("late_response")}
-    return dict(continuity=sorted(continuing),
-                integrated_control=sorted(control), renewal=sorted(links),
-                closure=groups, transmission=sorted(transmission),
-                communication=sorted(control & edges("signal")), evidence=evidence)

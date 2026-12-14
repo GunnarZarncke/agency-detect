@@ -2,8 +2,8 @@ import unittest
 
 import numpy as np
 
-from uad_renewal.discover import discover
-from uad_renewal.world import CASES, protocols, record
+from discover import discover
+from world import CASES, protocols, record
 
 
 class BenchmarkTests(unittest.TestCase):

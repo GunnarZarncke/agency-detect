@@ -23,7 +23,7 @@ Each research line is a **standalone package** at the repository root with its o
 | `intention_detect/`, `data_collect/` | Outcome-influence and real-machine intention probes |
 | `uad_handles/` | Handle-aware UAD toy benchmarks for the access-model UAD paper |
 | `uad_worm/` | WormWideWeb / C. elegans UAD application |
-| `uad_renewal/` | Matched intervention benchmark for organizational renewal |
+| `uad_renewal/` | Observational discovery of organizational renewal |
 | `docs/` | Experiment log, findings, paper sources, and documentation index |
 | `results/` | Gitignored experiment artifacts with an index README |
 | `scripts/research/` | Cross-cutting research scripts (e.g. CMI estimator studies) |
