@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "uad-renewal"
-version = "0.1.0"
-description = "Observational benchmark for organizational renewal"
+version = "0.2.0"
+description = "Provenance-constrained discovery of selective information reuse"
 readme = "README.md"
 requires-python = ">=3.8"
 dependencies = [
@@ -15,5 +15,5 @@ dependencies = [
 [tool.setuptools.packages.find]
 where = ["src"]
 
-[project.optional-dependencies]
-comparison = ["agency-detect", "scikit-learn>=1.2"]
+[project.scripts]
+uad-renewal = "uad_renewal.__main__:main"

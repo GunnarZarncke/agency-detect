@@ -1,14 +1,20 @@
 """Interleaved clients of a binary service with periodically refreshed offsets."""
 import numpy as np
 
-from .trace_vm import Machine
+from .machine import Machine
 
 
 POLICIES = ("consumer", "cache", "passive", "random", "active", "controller",
             "prior", "distributed")
 
 
-def population(seed, n=2048, *, perfect=False, coupled=False, twin=False, routine=False, late=False):
+def population(seed=0, n=2048, *, perfect=False, coupled=False,
+               twin=False, routine=False, late=False, pruned=False):
+    """Interleave eight client workflows, optionally replacing the active client."""
+    if n < 2:
+        raise ValueError("need at least two executions")
+    if twin and routine:
+        raise ValueError("choose a single replacement for the active client")
     rng = np.random.default_rng(seed)
     vm = Machine()
     def bits():
@@ -50,7 +56,7 @@ def population(seed, n=2048, *, perfect=False, coupled=False, twin=False, routin
             q = vm.step(track, b)
         else:
             q = vm.step(lambda x: x ^ (noise < (0 if perfect else .15)), b)
-        d.update(b=b, q=q, sent=q)
+        d.update(b=b, sent=q)
         if mode == "distributed":
             d["sent"] = vm.step(np.copy, q)
 
@@ -58,9 +64,8 @@ def population(seed, n=2048, *, perfect=False, coupled=False, twin=False, routin
         d = clients[i]
         table = d["table"]
         a = vm.step(lambda x: table[x, np.arange(n)], d["sent"])
-        d["delivery"] = vm.step(np.copy, a)
+        vm.step(np.copy, a)
         write = vm.step(np.copy, a)
-        d["store"] = write
         if d["mode"] == "distributed":
             write = vm.step(np.copy, write)
         d.update(a=a, write=write)
@@ -88,21 +93,20 @@ def population(seed, n=2048, *, perfect=False, coupled=False, twin=False, routin
             p = vm.step(lambda x, z: table[x, np.arange(n)] ^ z, d["sent"], c)
         else:
             p = vm.step(np.bitwise_xor, m, c)
-        d.update(m=m, p=p)
+        d["p"] = p
     for i in stage():
         d = clients[i]
         table = d["table"]
         d["y"] = vm.step(lambda x, z: table[x, np.arange(n)] ^ z, d["b"], c)
 
-    trace, order = vm.trace(rng)
-    truth = {}
-    for d in clients:
-        mode = d["mode"]
-        ids = {k: order[d[k]] for k in ("b", "q", "sent", "a", "delivery", "store", "write", "m", "p", "y")}
-        group = set(ids.values()) - ({order[shared]} if coupled else set())
-
-        ids["same"] = vm.values[d["b"]] == vm.values[d["sent"]]
-        ids["correct"] = vm.values[d["p"]] == vm.values[d["y"]]
-        ids.update(c=order[c], group=group, client=group-{ids["a"], ids["y"], ids["b"]})
-        truth[mode] = ids
-    return trace, truth, vm.values[c]
+    live = {"distributed"} if twin else {"active", "distributed"}
+    targets = [(d["b"], d["sent"], d["a"], c, d["p"], d["y"])
+               for d in clients if d["mode"] in live]
+    example = vm.example(rng, targets)
+    if pruned:
+        edges = example.trace.edges
+        used = {i for args in edges.values() for i in args}
+        for j in list(edges):
+            if j not in used and len(edges[j]) == 1:
+                del edges[j]
+    return example

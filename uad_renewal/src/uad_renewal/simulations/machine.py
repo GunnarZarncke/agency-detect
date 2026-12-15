@@ -1,5 +1,20 @@
 """Vector register machine. Each lane is an independent execution."""
+from typing import Dict, NamedTuple, Tuple
+
 import numpy as np
+
+from ..info_search import Path
+
+
+class Trace(NamedTuple):
+    values: np.ndarray
+    edges: Dict[int, Tuple[int, ...]]
+
+
+class Example(NamedTuple):
+    """Only trace is passed to the observer."""
+    trace: Trace
+    targets: Tuple[Path, ...]
 
 
 class Machine:
@@ -20,14 +35,20 @@ class Machine:
         for j, i in enumerate(order):
             values[i] = self.values[j] ^ rng.integers(2)
             edges[i] = tuple(order[k] for k in self.operands[j])
-        return (values, edges), order
+        return Trace(values, edges), order
+
+    def example(self, rng, targets):
+        trace, order = self.trace(rng)
+        return Example(trace, tuple(Path(*(order[j] for j in path)) for path in targets))
 
 
 MODES = ("compact", "cached", "layered", "random", "biased", "prior", "replay", "recorder")
 
 
-def execute(seed, n, modes, shared=False):
+def mixture(seed=0, n=1024, modes=MODES, *, shared=False):
     """Opaque service exposes one of two bits. Later task masks the requested bit."""
+    if not modes or n < 2:
+        raise ValueError("need at least one program and two executions")
     rng = np.random.default_rng(seed)
     vm = Machine()
     def bit():
@@ -67,6 +88,6 @@ def execute(seed, n, modes, shared=False):
     truth = []
     for mode, b, q, a, c, p, table in outputs:
         y = vm.step(lambda x, z: table[x, np.arange(n)] ^ z, b, c)
-        truth.append((mode, (b, q, a, c, p, y)))
-    trace, order = vm.trace(rng)
-    return trace, [(mode, tuple(order[i] for i in ids)) for mode, ids in truth]
+        if mode in {"compact", "cached", "layered"}:
+            truth.append((b, q, a, c, p, y))
+    return vm.example(rng, truth)

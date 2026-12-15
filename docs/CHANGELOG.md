@@ -281,75 +281,9 @@ Session summary appended to [`conversations/2026-06-06-uad-worm-m2-m6-results.md
   Gaussian estimator and the original 8-animal headline. 27 worm tests green.
 
 
-## 2026-12-13 — Organizational renewal
+## Selective modeling
 
-Added [uad_renewal](../uad_renewal/README.md) with six synthetic worlds,
-matched interventions, held-out contrasts and a sensor noise sweep.
-
-## 2026-12-13 — Observational renewal benchmark
-
-Made continuous, anonymous time series the sole discovery input. Added paired
-activity visibility conditions and isolated matched trials under reference/.
-
-## 2026-12-13 — Observational structure comparison
-
-Separated structure, function and scoring in uad_renewal. Added six selectors,
-a shared predictive readout, and calibration across held-out seeds.
-
-## 2026-12-13 — Second-order recovery
-
-Added motif-independent observational recovery forecasts with passive, stable,
-hidden-switch and observationally equivalent common-cause controls.
-
-## 2026-12-13 — Observational transfer
-
-Added XOR and affine tasks, anonymous transfer discovery, and paired controls
-for passive observations and delayed use of prior knowledge.
-
-## 2026-12-13 — Selection of informative queries
-
-Added step 4c with branch-dependent query usefulness and held-out comparisons
-of informative, independent and uninformative query selection.
-
-## 2026-12-13 — Interface discovery and retention
-
-Added probe-based interface discovery and a variable-gap benchmark that
-separates retaining an answer from predicting its later use.
-
-## 2026-12-13 — Probe attribution and shared service
-
-Added instrumentation views for probe attribution, a held-out routing
-mechanism, and interleaved exchanges with cross-endpoint reuse.
-
-## 2026-12-14 — Relay selection and model use
-
-Added a selector risk bound, adversarial calibration, joint path discovery
-and frozen transfer to a cached API. Fixed bias and informed twins expose
-distinct limitations of the observational signature.
-
-## 2026-12-14 — Periodic signal discovery and selection calibration
-
-Added predictive graph search over recoded pulse trains, independent
-validation of the frequency-preserving selection test and a fresh-seed
-comparison of predictive path depths.
-
-## 2026-12-14 — Software execution and scaling
-
-Added an operand-recording register machine, multiscale signal baseline,
-traced search and paired scaling experiments for shared inputs.
-
-## 2026-12-14 — Software scaling stress tests
-
-Measured the effects of shared operand pairs, correlated services,
-weak acquisition and reuse signals, and alternative VM implementations.
-Added an outcome ranking diagnostic with explicit tie abstention.
-
-## 2026-12-14 — Joint population experiment
-
-Measured functional boundaries, selective acquisition and cross-context
-reuse across eight clients. Added paired private-table and format-conversion controls.
-
-## 2026-12-15 — Transitive information search
-
-Replaced direct operand matching in a separate observer with ancestry
-search and measured representation recovery, cost and competing links.
+Consolidated the final provenance search, simulators and scoring in
+[uad-renewal 0.2](../uad_renewal/README.md). Historical runners, baselines and
+[development notes](https://github.com/GunnarZarncke/agency-detect/tree/f738f08010f44b74e814ea9539e49d5440f8cdc5/docs)
+remain available with the paper.

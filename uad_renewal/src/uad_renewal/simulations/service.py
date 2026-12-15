@@ -1,23 +1,29 @@
-"""Paired variations of the binary service task for frozen-observer tests."""
+"""Service programs with configurable signal strength, representation and sharing."""
 import numpy as np
 
-from .trace_vm import Machine
+from .machine import Machine
 
 
 FORMS = ("base", "inverted", "copies", "early", "alias_b", "alias_c",
-         "relay", "split", "masked", "ternary", "combined")
+         "relay", "split", "masked", "ternary", "combined",
+         "fused", "three_share", "private_mask")
 
 
-EXTRA_FORMS = ("fused", "three_share", "private_mask")
-
-
-def workload(seed, n, jobs=1, *, form="base", sharing="private", overlap=0.,
+def service(seed=0, n=1024, jobs=1, *, form="base", sharing="private", overlap=0.,
              select=.85, reuse=1., control="live"):
     """Vary sharing of registers and of service contents independently."""
-    if form not in FORMS + EXTRA_FORMS or sharing not in ("private", "mask", "both"):
+    if jobs < 1 or n < 2:
+        raise ValueError("need at least one job and two executions")
+    if not all(0 <= value <= 1 for value in (overlap, select, reuse)):
+        raise ValueError("probabilities must be in [0, 1]")
+    if form not in FORMS or sharing not in ("private", "mask", "both"):
         raise ValueError((form, sharing))
     if control not in ("live", "prior", "random"):
         raise ValueError(control)
+    if sharing != "private" and form in ("early", "combined", "private_mask"):
+        raise ValueError("this form requires private context registers")
+    if sharing == "both" and form == "split":
+        raise ValueError("split constructs its own state register")
     vm = Machine()
     rng = np.random.default_rng(seed)
 
@@ -96,5 +102,5 @@ def workload(seed, n, jobs=1, *, form="base", sharing="private", overlap=0.,
         else:
             y = vm.step(lambda x, z: table[x, np.arange(n)] ^ z, i, j)
         truth.append((b, q, a, c, p, y))
-    trace, order = vm.trace(rng)
-    return trace, [tuple(order[i] for i in ids) for ids in truth]
+    positive = control == "live" and select > .5 and reuse > 0
+    return vm.example(rng, truth if positive else ())
