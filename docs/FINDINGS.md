@@ -190,3 +190,37 @@ The key open problem is recognizing when request variation is valid evidence.
 These results rely on paired opposite probes, strong effects, a restricted
 graph family and visible ordinary inputs. They do not establish causal
 identification in arbitrary programs or agent-boundary improvement.
+
+## Frozen probe audit and return to UAD
+
+[Full tables and methods](EXPERIMENTS.md#frozen-probe-audit-and-return-to-uad)
+
+The earlier comparison with intervention labels overstates the evidence
+for intervention discovery. Even the anonymous duplicate check scored
+90/90 on fresh hard selective pairs. It also scored 90/90 under hidden
+assignment bias, because the evaluation procedure itself exposed a graph
+signature. It failed on passive and unrelated duplicate controls. The
+ordinary two-endpoint chance argument never applied to the full trace.
+The frozen switch detector still scored 90/90 when evaluation responses
+were freshly sampled or unrelated duplicates added. This separates its
+performance from that particular shortcut.
+
+Transfer was narrow. The control-based rule recovered 87/90 rare cases
+and 69/90 small samples. It abstained throughout on majority replacement,
+5% input noise, XOR switching and the joint challenge. In the weak condition
+its 30 correct decisions cover only the common-cause graphs. The .95
+inactive-copy criterion already excludes a channel with expected signed
+agreement .90. A rule designed for a minority gate also loses orientation
+under frequent activation. Additional observations alone cannot fix these
+structural limits.
+
+On the reference four-register target with two clusters, ordinary UAD
+pair F1 was .212, direct links .300, modeling .279, replacement .081,
+both paths .247 and links plus modeling .326. The incremental improvement
+over links was .026 (SE .022), rising to .072 (SE .023) if the reply
+counts as a sensor. Gains vanished for rare and fresh evaluation conditions.
+Grouping all registers of a replacement mixes the program with its
+environment. The poor result tests that grouping rule, not every possible
+use of replacement evidence. The modeling path overlaps the chosen target
+by construction. These tests give limited evidence for a boundary cue
+within this family and no general agent-discovery claim.

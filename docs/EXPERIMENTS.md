@@ -1712,3 +1712,123 @@ replay 0.7551 0.6601 0.0950 0.0007 0.2233 0.1274
 endogenous 0.6926 0.6601 0.0325 0.0005 0.2567 0.1928
 hidden 0.7244 0.6601 0.0643 0.0008 0.2001 0.1336
 ```
+
+## Frozen probe audit and return to UAD
+
+From the repository root with NumPy and scikit-learn >=1.2:
+
+```sh
+export OPENBLAS_NUM_THREADS=1 PYTHONPATH=uad_renewal/src:agency_detect/src
+python -m uad_renewal.audit
+python -m uad_renewal.boundary_audit
+python -m unittest discover -s uad_renewal/tests
+```
+
+### Shortcut audit and transfer
+
+Discovery and original simulations are unchanged from f4b9c77. Each row
+uses 30 fresh seeds 200–229 across three graphs, 90 paired decisions.
+Each graph column gives correct/wrong counts. Remaining decisions abstain.
+The last two columns give exact five-register recovery across 180 ports.
+Endpoint IDs are supplied only to the first diagnostic. These are exploratory
+transfer tests by the same developer, without a separate blind benchmark team.
+
+- Endpoints votes for a causal port if absolute signed agreement between
+  applied input and reply exceeds .48, the midpoint between .36 and .60.
+- Duplicate votes for a causal port if no two rows are identical up to
+  inversion. On noncausal ports reply and evaluation use the same lane's
+  unchanged outcome. With reuse, masking both by the same context makes
+  prediction and evaluation identical up to coding.
+- Centroid compares the 20 largest absolute pairwise signed agreements
+  to causal and noncausal means learned on hard selective seeds 100–109
+  by Euclidean distance. Both anonymous baselines ignore operand edges.
+- Each baseline maps one positive to its direction, none to common cause
+  and two to abstention. Raw and control run the frozen switch rule on
+  values alone and with control telemetry. Joint adds the modeling check.
+
+Rows prefixed new use a separately implemented generator. Reference retains
+the original distribution. Small uses 512 lanes instead of 4096. Rare
+and majority change the activation rate to .08 and .70. Noisy flips the
+applied input in 5% of lanes before the service. Weak changes natural
+error from .20 to .38. XOR combines two gates. Fresh independently
+resamples the evaluation response from its conditional law. Duplicate
+adds an unrelated copied row. Joint combines small, rare, noisy and weak.
+The nominal first gate is scored in XOR even though the pair determines
+activation. These shifts still assume binary lanes and paired ports.
+
+```text
+case endpoints duplicate centroid raw control joint raw_ID control_ID
+hard-selective 90/0 90/0 90/0 90/0 90/0 90/0 1.0 1.0
+partial-selective 87/3 90/0 90/0 90/0 90/0 55/0 1.0 1.0
+clamp-selective 39/13 90/0 90/0 89/0 90/0 44/0 1.0 1.0
+distributed-selective 90/0 90/0 90/0 90/0 90/0 69/0 1.0 1.0
+branch-selective 90/0 90/0 90/0 90/0 90/0 90/0 1.0 1.0
+passive-selective 0/0 30/60 30/60 0/0 0/0 0/0 0.0 0.0
+hard-random 90/0 90/0 90/0 90/0 90/0 30/0 1.0 1.0
+hard-fixed 90/0 0/0 0/0 90/0 90/0 30/0 1.0 1.0
+hard-replay 90/0 90/0 90/0 90/0 90/0 30/0 1.0 1.0
+hard-endogenous 0/0 90/0 38/52 3/0 0/0 0/0 0.0 0.0
+hard-hidden 30/30 90/0 90/0 30/30 30/30 30/19 1.0 1.0
+new-reference 90/0 90/0 90/0 90/0 90/0 90/0 1.0 1.0
+new-small 90/0 90/0 90/0 70/0 69/0 51/0 0.933 0.933
+new-rare 0/0 90/0 30/60 87/0 87/0 28/0 1.0 1.0
+new-majority 90/0 90/0 90/0 30/60 0/0 0/0 0.0 0.0
+new-noisy 90/0 90/0 90/0 0/0 0/0 0/0 0.0 0.0
+new-weak 30/60 90/0 90/0 30/0 30/0 30/0 0.661 0.661
+new-xor 90/0 90/0 90/0 0/0 0/0 0/0 0.0 0.0
+new-fresh 90/0 0/0 0/0 90/0 90/0 30/0 1.0 1.0
+new-duplicate 90/0 30/60 30/60 90/0 90/0 90/0 1.0 1.0
+new-joint 30/60 90/0 89/1 0/0 0/0 0/0 0.0 0.0
+```
+
+### UAD boundary transfer
+
+Use one port per seed (side alternates), seeds 300–319 crossed with
+three graphs. Apply agency_detect's similarity and weak-link filtering
+with its complete-linkage clustering. Independent executions require
+zero lag. This tests the clustering stage only. No temporal role assignment
+or Markov blanket validation is claimed. Use two clusters and check three
+and four on reference. The target is the program's state, request, context
+and prediction, optionally including the reply as a sensor. All other
+rows are treated as separate background variables for scoring. This is
+a simulator convention, not a uniquely identified boundary.
+
+For each augmentation raise within-path similarities to the trace maximum.
+Compare ordinary MI, direct operand/control edges, detected shifts, detected
+modeling paths, both path sets, both with randomly permuted IDs, and direct
+edges plus modeling. Path cliques can cross a real boundary. The last
+comparison was added after inspecting the initial reference results.
+
+Cells give pairwise membership F1 / best-cluster Jaccard. Every pair
+placed together counts as a prediction, including background pairs.
+Best Jaccard uses truth to select a cluster for evaluation only. Final
+column is the paired F1 change over direct edges and its standard error
+over 20 seed means. Shifts reuse seeds and are not independent replications.
+
+```text
+shift k include_reply plain operands shift model both shuffled links_model links_model-minus-operands_SE
+reference 2 0 0.212/0.444 0.300/0.508 0.081/0.281 0.279/0.470 0.247/0.451 0.173/0.393 0.326/0.515 +0.026/0.022
+reference 2 1 0.279/0.451 0.409/0.547 0.177/0.333 0.433/0.591 0.357/0.505 0.232/0.401 0.481/0.617 +0.072/0.023
+reference 3 0 0.201/0.473 0.253/0.485 0.069/0.301 0.287/0.476 0.242/0.466 0.179/0.414 0.322/0.521 +0.068/0.018
+reference 3 1 0.214/0.433 0.324/0.491 0.146/0.322 0.440/0.590 0.342/0.505 0.222/0.412 0.480/0.618 +0.156/0.021
+reference 4 0 0.182/0.481 0.226/0.472 0.046/0.292 0.302/0.486 0.249/0.470 0.183/0.410 0.333/0.524 +0.107/0.014
+reference 4 1 0.170/0.418 0.278/0.461 0.116/0.303 0.449/0.588 0.349/0.505 0.221/0.404 0.489/0.610 +0.211/0.024
+small 2 0 0.210/0.408 0.265/0.467 0.117/0.319 0.258/0.458 0.190/0.391 0.179/0.382 0.286/0.485 +0.021/0.007
+small 2 1 0.306/0.459 0.381/0.511 0.209/0.356 0.394/0.539 0.304/0.448 0.265/0.433 0.420/0.552 +0.039/0.011
+rare 2 0 0.194/0.427 0.261/0.478 0.059/0.243 0.194/0.427 0.059/0.243 0.176/0.372 0.261/0.478 +0.000/0.000
+rare 2 1 0.278/0.450 0.377/0.524 0.174/0.320 0.278/0.450 0.174/0.320 0.253/0.409 0.377/0.524 +0.000/0.000
+majority 2 0 0.168/0.369 0.275/0.480 0.149/0.352 0.253/0.443 0.239/0.438 0.172/0.373 0.323/0.524 +0.049/0.014
+majority 2 1 0.285/0.426 0.379/0.530 0.247/0.387 0.382/0.515 0.336/0.475 0.258/0.406 0.453/0.588 +0.074/0.017
+noisy 2 0 0.199/0.433 0.276/0.481 0.199/0.433 0.260/0.468 0.260/0.468 0.198/0.416 0.312/0.498 +0.036/0.014
+noisy 2 1 0.280/0.451 0.390/0.531 0.280/0.451 0.384/0.545 0.384/0.545 0.281/0.449 0.462/0.591 +0.071/0.012
+weak 2 0 0.215/0.432 0.283/0.484 0.109/0.302 0.267/0.479 0.160/0.349 0.175/0.381 0.323/0.519 +0.040/0.010
+weak 2 1 0.292/0.458 0.398/0.551 0.213/0.363 0.372/0.534 0.293/0.439 0.246/0.416 0.453/0.600 +0.055/0.012
+xor 2 0 0.193/0.397 0.249/0.467 0.193/0.397 0.267/0.456 0.267/0.456 0.204/0.413 0.301/0.507 +0.053/0.015
+xor 2 1 0.275/0.420 0.368/0.527 0.275/0.420 0.416/0.562 0.416/0.562 0.275/0.435 0.455/0.613 +0.087/0.017
+fresh 2 0 0.168/0.382 0.260/0.493 0.139/0.364 0.168/0.382 0.139/0.364 0.172/0.365 0.260/0.493 +0.000/0.000
+fresh 2 1 0.225/0.424 0.374/0.511 0.200/0.375 0.225/0.424 0.200/0.375 0.254/0.404 0.374/0.511 +0.000/0.000
+duplicate 2 0 0.146/0.384 0.206/0.438 0.040/0.203 0.279/0.446 0.188/0.401 0.160/0.365 0.268/0.467 +0.062/0.012
+duplicate 2 1 0.209/0.399 0.302/0.485 0.131/0.290 0.433/0.563 0.293/0.474 0.235/0.405 0.410/0.578 +0.109/0.012
+joint 2 0 0.205/0.436 0.279/0.501 0.205/0.436 0.213/0.444 0.213/0.444 0.211/0.441 0.279/0.499 +0.000/0.000
+joint 2 1 0.279/0.443 0.385/0.531 0.279/0.443 0.290/0.454 0.290/0.454 0.279/0.442 0.385/0.533 +0.000/0.000
+```

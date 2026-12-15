@@ -295,3 +295,7 @@ Added a passive switch benchmark with values-only and provenance comparisons, mo
 ## Paired causal probes
 
 Compared generalized dependency shifts, selective reuse, causal recovery and telemetry in matched binary systems.
+
+## Frozen probe audit
+
+Added shortcut baselines, transfer challenges and zero-lag UAD clustering comparisons.
