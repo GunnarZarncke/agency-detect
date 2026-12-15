@@ -287,3 +287,7 @@ Consolidated the final provenance search, simulators and scoring in
 [uad-renewal 0.2](../uad_renewal/README.md). Historical runners, baselines and
 [development notes](https://github.com/GunnarZarncke/agency-detect/tree/f738f08010f44b74e814ea9539e49d5440f8cdc5/docs)
 remain available with the paper.
+
+## Anonymous dependency replacement
+
+Added a passive switch benchmark with values-only and provenance comparisons, modeling-based orientation and causal controls.

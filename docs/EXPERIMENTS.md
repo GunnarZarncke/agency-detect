@@ -1490,3 +1490,62 @@ python -m unittest discover -s uad_renewal/tests
 
 See the [workload API and scoring conventions](../uad_renewal/README.md)
 and [frozen paper protocols](https://github.com/GunnarZarncke/agency-detect/blob/f738f08010f44b74e814ea9539e49d5440f8cdc5/docs/EXPERIMENTS.md).
+
+## Anonymous dependency replacement
+
+Run from the root with NumPy installed.
+
+```sh
+PYTHONPATH=uad_renewal/src python -m uad_renewal.benchmark_replacement
+PYTHONPATH=uad_renewal/src python -m unittest discover -s uad_renewal/tests
+```
+
+Each column is an independent execution with anonymous register IDs and
+random bit polarities fixed across columns. Query Q copies state B except
+on 30% exploratory draws of a fair bit. An independent gate G selects Q
+with probability .35 and ordinary input D otherwise, yielding X. An opaque
+table gives reply A with probability .2 + .6X of one. The program predicts
+A XOR C against the table entry for B masked by the same context C.
+
+Values-only search enumerates gate, ordinary source, override and target.
+On each branch require 95% agreement up to inversion in both halves with
+polarity fixed by the first half, and eight examples of every gate and
+source combination per half. Instrumented search restricts sources and gate
+to direct operands and appends direct consumers as candidate responses.
+Both initially label the minority branch the override. An exploratory
+alternative chooses the only source with a discovered dispatch-to-reply
+modeling link, abstaining if both or neither qualify. This alternative
+was added after the majority case failed and uses the same seeds.
+
+Stable means held-out reply rates across gate states differ by at most
+.10 for each X. Contrast compares held-out reply rates between X=1 and
+X=0 during replacement, decoded only for scoring. Effect is the analytic
+population risk difference under forcing X during replacement. The observer
+never intervenes or receives truth labels.
+
+Means over seeds 0 through 99. Raw matches require four IDs, instrumented
+matches five. Unique means a single correct path. Modeled, stable and joint
+require a matched minority-oriented path. Episode accuracy scores singleton
+outputs only. Contrast averages matches only. Oriented match requires the
+alternative to include the correct path and exact mask, allowing additional
+hits. A dash means no eligible observations.
+
+```text
+n case raw_match raw_count count match unique modeled stable joint episode_accuracy contrast oriented_count oriented_match effect
+1024 live 1.0 1.0 1.0 1.0 1.0 0.52 0.92 0.48 1.0 0.5996 0.52 0.52 0.6
+1024 read 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 - - 0.0 0.0 0.0
+1024 disturbance 1.0 1.0 1.0 1.0 1.0 0.0 0.9 0.0 1.0 0.5933 0.0 0.0 0.6
+1024 drift 1.0 1.0 1.0 1.0 1.0 0.0 0.0 0.0 1.0 -0.5996 0.0 0.0 -0.6
+1024 endogenous 1.0 1.0 1.0 1.0 1.0 0.85 0.41 0.36 1.0 0.4438 0.85 0.85 0.3
+1024 shadow 1.0 1.0 1.0 1.0 1.0 0.52 0.92 0.48 1.0 0.5996 0.52 0.52 0.0
+1024 alias 1.0 2.0 2.0 1.0 0.0 0.52 0.92 0.48 - 0.5996 1.04 0.52 0.6
+1024 frequent 0.0 1.0 1.0 0.0 0.0 0.0 0.0 0.0 0.0 - 1.0 1.0 0.6
+4096 live 1.0 1.0 1.0 1.0 1.0 0.89 1.0 0.89 1.0 0.6019 0.89 0.89 0.6
+4096 read 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 - - 0.0 0.0 0.0
+4096 disturbance 1.0 1.0 1.0 1.0 1.0 0.0 1.0 0.0 1.0 0.6055 0.0 0.0 0.6
+4096 drift 1.0 1.0 1.0 1.0 1.0 0.0 0.0 0.0 1.0 -0.6019 0.0 0.0 -0.6
+4096 endogenous 1.0 1.0 1.0 1.0 1.0 1.0 0.66 0.66 1.0 0.4522 1.0 1.0 0.3
+4096 shadow 1.0 1.0 1.0 1.0 1.0 0.89 1.0 0.89 1.0 0.6019 0.89 0.89 0.0
+4096 alias 1.0 2.0 2.0 1.0 0.0 0.89 1.0 0.89 - 0.6019 1.78 0.89 0.6
+4096 frequent 0.0 1.0 1.0 0.0 0.0 0.0 0.0 0.0 0.0 - 1.0 1.0 0.6
+```

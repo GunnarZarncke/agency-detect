@@ -125,3 +125,33 @@ and later reuse. Shared information can admit several outcome assignments, and
 deterministic choice can remove the comparison needed to estimate selectivity.
 See the [paper](papers/selective-modeling/selective-modeling.tex) and
 [frozen results](https://github.com/GunnarZarncke/agency-detect/blob/f738f08010f44b74e814ea9539e49d5440f8cdc5/docs/FINDINGS.md).
+
+## Dependency replacement and causal interpretation
+
+At 4,096 executions per seed, values alone recovered the live switch in
+100/100 seeds. Operand provenance associated the reply. A passive table read
+left X equal to D and produced no switch. Independent random queries replaced
+D but received zero modeling endorsements. Flipping the reply on replacements
+failed stability every time. Duplicating the gate as an unused operand produced
+two candidate IDs even with provenance. The episode masks agreed.
+
+With a 65% override rate the minority rule inverted every mask. Orienting
+by selective modeling recovered all 100 frequent cases but only 89 ordinary
+cases (52 at 1,024 executions). This assumes the modeling source is the
+override. A routinely modeled input interrupted by an unrelated disturbance
+could reverse that inference. A deterministic binary switch with both sources
+visible is an especially favorable target.
+
+In the endogenous case exploration uses a hidden fair bit U and response
+probability is .1 + .3X + .5U. During replacement the expected contrast
+is .3 + .5(.3) = .45 despite a causal effect of .30. Stability passed
+66/100 times because the population shift per input is only .075.
+
+In the shadow case the service accepts X but uses a hidden duplicate
+computed from the same gate and sources. Every observed value and operand
+edge matches the live program by construction. Forcing X alone changes
+only the live response. Any passive statistic has the same distribution
+under both programs. This ambiguity relies on telemetry recording supplied
+operands without guaranteeing functional use or visibility of hidden inputs.
+
+See [protocol and results](EXPERIMENTS.md#anonymous-dependency-replacement).

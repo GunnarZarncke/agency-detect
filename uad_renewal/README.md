@@ -70,3 +70,7 @@ Keep ground truth in the evaluator. Unlabeled traces need only the search API.
 The [paper](../docs/papers/selective-modeling/selective-modeling.tex) describes
 the method. Use the [frozen implementation](https://github.com/GunnarZarncke/agency-detect/tree/f738f08010f44b74e814ea9539e49d5440f8cdc5/uad_renewal)
 for historical imports, stage-specific scripts, baselines and reproduction.
+
+## Dependency replacement
+
+Run `python -m uad_renewal.benchmark_replacement` for the [passive switch benchmark](../docs/EXPERIMENTS.md#anonymous-dependency-replacement).
