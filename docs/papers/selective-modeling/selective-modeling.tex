@@ -1,0 +1,892 @@
+% Self-contained manuscript. Run pdflatex twice for cross-references.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor}
+\usepackage[round,authoryear]{natbib}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\newtheorem{proposition}{Proposition}
+\newtheorem{definition}{Definition}
+\newcommand{\MI}{\mathrm{I}}
+\newcommand{\HH}{\mathrm{H}}
+\newcommand{\anc}{\operatorname{Anc}}
+\newcommand{\repo}{\href{https://github.com/GunnarZarncke/agency-detect/tree/1249ca3db99daa2000bf1576e98ecd06e66cb10e/uad_renewal}{experiment repository}}
+\newcommand{\logbook}{\href{https://github.com/GunnarZarncke/agency-detect/blob/1249ca3db99daa2000bf1576e98ecd06e66cb10e/docs/EXPERIMENTS.md}{experiment log}}
+\title{Discovering Selective Modeling in Computational Traces\\[4pt]
+\large Information acquisition, reuse and the limits of passive attribution}
+\author{Gunnar Zarncke}
+\date{Research draft}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Can an observer locate a computation that preferentially acquires information
+and applies it in a different context, without knowing which variables
+belong to the computation? We study aligned traces of synthetic binary
+programs with anonymous values and recorded operand dependencies. A search
+over transitive dependencies tests whether earlier choices favor informative
+replies and whether downstream outputs predict a related outcome across
+contexts. It recovered the exact six designated registers in 220 of 220
+runs across eleven development implementations, compared with 120 and 80
+for two direct-operand searches. In a subsequent three-share implementation
+it located reuse in 20 of 20 runs although no pair of prediction operands
+sufficed to reconstruct the reply. In populations of eight interleaved
+workflows it recovered both selective learners in all 20 standard populations.
+When 64 jobs shared inputs and correlated service data, it recovered all
+320 designated paths across five populations but uniquely identified none.
+A relay bound and matched programs clarify the distinction between locating
+a functional relationship, attributing it to a particular source and
+interpreting its purpose. The result concerns selective reuse of information
+within a known rule family. The observer never perturbs the system.
+\end{abstract}
+
+\section{The identification problem}
+
+A program asks a service for a bit, stores the answer and later combines
+it with a new input. One implementation treats the answer as the parameter
+of a predictive model. Another treats it as a value to convert between
+two binary formats. A third makes the same request and reads the same
+cache, but computes its prediction from a private copy of the service
+configuration. All three can produce the same sequence of visible values.
+
+Which distinctions should survive a change of implementation? Replacing
+an exclusive-or operation by a lookup table with the same arguments
+preserves the relationship between acquisition and subsequent use.
+Moving the computation to a private source of information changes that
+relationship, even if its numerical output is unchanged. An observer
+that distinguishes the first two programs by their instruction names
+and unifies the last two by their accuracy would get both judgments
+backwards for the question we wish to answer.
+
+We ask where in a larger computation an earlier choice preferentially
+elicits information that is subsequently applied across contexts. The
+observer receives neither a list of clients nor a division of registers
+into actions, observations, memories and predictions. It does receive
+a hypothesis about how those roles might be related. Discovery consists
+in finding assignments satisfying that hypothesis, retaining competing
+assignments when the data support several.
+
+The question arises naturally in unsupervised agent discovery
+\citep{uad}. Identifying an organized subsystem can greatly reduce a
+search for its information-processing activities. The converse is also
+plausible. An acquired bit may connect a selector, a recorder and a
+predictor whose common organization is hard to see from their individual
+boundaries. We test this second possibility at the level of computational
+workflows. We do not equate such a workflow with a self-maintaining agent.
+
+The good regulator theorem relates successful regulation to modeling under
+specific assumptions \citep{regulator}. Here we face an inverse problem.
+The observer must first locate the relevant computation and its possible
+external correlate. Predictive success alone cannot establish where the
+information came from. Likewise, a log showing that a value was supplied
+to a computation says little about what the value predicts. The
+combination motivates an empirical criterion grounded in conditional
+information \citep{information} and constrained by recorded dependencies.
+
+We make three contributions. First, we specify a functional criterion
+and its invariances, including situations in which attribution is
+impossible. Second, we implement a search that follows information across
+changes in timing, aliases and distributed representations. Third, we
+measure the cost of relaxing structural assumptions in a setting where
+the evaluator knows both the intended workflow and the alternative
+relationships that the observer can mistakenly assign to it.
+
+\section{Observation and the object of discovery}
+
+\subsection{Three views of one execution}
+
+Let a world $W$ produce a sequence of executions. A view $O$ maps each
+execution to a record. In the value view the observer receives aligned
+samples of anonymous registers. An event view additionally records
+messages, addresses and storage operations. The operand view used in
+our main experiment supplies a directed acyclic graph $D=(V,E)$ and a
+binary matrix $X\in\{0,1\}^{|V|\times n}$. An edge $i\to j$ means that
+the operation producing register $j$ received register $i$ as an argument.
+We write $i\leadsto j$ for a nonempty directed path.
+
+The VM applies a random permutation of register identifiers and an
+independent, fixed binary recoding to each register. Instruction order
+is available. A column of $X$ is one aligned execution of the same
+program. Private tables, random draws and operations internal to an
+instruction need not be visible. In particular an operation may ignore
+a supplied argument. Thus $D$ describes possible computational flow
+at the resolution of the logger. It is not a complete account of
+semantic influence.
+
+The evaluator retains the original coding, policy identities and
+designated register assignments separately. It supplies none of them
+to discovery. All changes of program, signal strength and instrumentation
+are changes of the benchmark made by the evaluator. Within every run
+the observer is passive.
+
+\subsection{A minimal service model}
+
+In each execution a service samples two independent fair bits
+$\theta_0,\theta_1$. Its response function is
+\begin{equation}
+ f_q(x)=\theta_q\oplus x,\qquad q,x\in\{0,1\}.
+ \label{eq:service}
+\end{equation}
+A task specifies an address $B$. A client issues a query $Q$ and receives
+$A=f_Q(0)$. A context $C$ determines a later target $Y=f_B(C)$.
+A candidate prediction is denoted by $P$. The initial service call and
+the later task share the same offsets. The next execution refreshes them.
+This supplies many independent opportunities for acquisition without
+requiring the observer to trigger a reset.
+
+For a learner that uses $P=A\oplus C$ and selects $Q=B$ with probability
+$s$, independently of the offsets, the expected accuracy is
+\begin{equation}
+ \Pr(P=Y)=s+(1-s)/2=(1+s)/2.
+ \label{eq:accuracy}
+\end{equation}
+A random query therefore achieves $75\%$ accuracy. An informative query
+chosen with probability $.85$ achieves $92.5\%$. A program with private
+access to $\theta_Q$ achieves the same accuracy without using $A$.
+These three examples already separate selection, prediction and use.
+
+The distinction between repeat and transfer is exact in this benchmark.
+A repeat requires both $Q=B$ and $C=0$. Every $C=1$ task involves an
+argument different from the one supplied to the service. This does not
+make $C=1$ an unseen category to the observer. Both values occur in the
+training sample. Novelty is relative to the client's first interaction
+within a rule period. The program knows the functional family and acquires
+an offset. Learning a previously unknown family would be a stronger task.
+
+\section{A criterion for selective modeling}
+
+\subsection{Which queries acquire useful information?}
+
+For a candidate assignment $z=(B,Q,A,C,P,Y)$, define
+\begin{equation}
+ G_z(b,q)=\MI(A;Y\mid B=b,Q=q,C).
+ \label{eq:gain}
+\end{equation}
+This is the expected reduction in uncertainty about the outcome from
+observing the reply within a particular state and choice, averaging over
+context in that cell. It is a property of a distribution available to the
+observer. It need not equal the client's subjective uncertainty reduction.
+
+Under independent fair offsets in (\ref{eq:service}), $G_z(b,b)=1$ bit
+and $G_z(b,1-b)=0$ whenever both choices occur and selection is independent
+of the offsets conditional on the task. The first claim follows because
+$A$ and $C$ determine $Y$. The second follows because the offsets at
+distinct addresses are independent. If the client knows the offsets
+before querying, the same observed contrast can coexist with zero new
+knowledge for the client.
+
+Fit $q^*(b)\in\arg\max_q G_z(b,q)$ on a training sample. For an independent
+test sample define the excess selection probability
+\begin{equation}
+ S_z=\Pr\{Q=q^*(B)\}
+     -\sum_b \Pr(B=b)\Pr\{Q=q^*(b)\}.
+ \label{eq:selection}
+\end{equation}
+The second probability in each product is marginal over queries. Equivalently
+the second term uses an independent draw of $Q$ with its actual distribution.
+This matters when one query is common. A client permanently biased toward
+a frequently useful query can beat a uniform baseline without conditioning
+its behavior on the current state.
+
+With uniform $B$ and symmetric selection, $S_z=s-1/2$. This identity
+requires that the preferred choice can first be learned. At $s=1$ the
+unobserved cells have no empirical information estimate. The limiting
+value of the population expression as $s$ approaches one does not supply
+the missing observations.
+
+\subsection{Which acquired information is used?}
+
+We ask for a path $A\leadsto P$ and measure
+\begin{equation}
+ R_z=\MI(A;P\mid C).
+ \label{eq:reuse}
+\end{equation}
+A copied bit may give large $R_z$ without helping on a new input. We
+therefore fit a single binary orientation $d$ between $P$ and $Y$ on the
+training half and evaluate
+\begin{equation}
+ T_z=\min_{c\in\{0,1\}}\Pr\{P\oplus d=Y\mid C=c\}
+ \label{eq:transfer}
+\end{equation}
+on the test half. Fitting a separate orientation in each context would
+allow a program that simply holds the previous bit to appear successful
+under the XOR transformation. Requiring one orientation places the
+burden of adapting to context on the observed computation.
+
+\begin{definition}[Selective cross-context reuse]
+A candidate exhibits the empirical signature at a specified resolution
+when it has supported alternatives with different information gains,
+positive excess selection of the informative alternative, a recorded
+path from reply to prediction, and downstream dependence and predictive
+agreement exceeding specified thresholds across contexts.
+\end{definition}
+
+We use \emph{selective modeling} for the functional interpretation of
+this conjunction. A passive learner can model a relation without selecting
+its observations. A random explorer can acquire useful information without
+favoring the most informative query. Neither is excluded from broader
+notions of modeling or experimentation by failing this particular test.
+
+\section{Invariance and identifiability}
+
+\subsection{Which distinctions should survive?}
+
+Let $W$ and $W'$ be implementations with corresponding acquisition and
+output events. Let $\phi$ map those events while allowing the insertion
+or removal of intermediate operations. For an assignment-level functional
+judgment $F$, the design requirement is
+\begin{equation}
+ F(O(W),z)=F(O(W'),\phi(z))
+ \label{eq:invariance}
+\end{equation}
+when the transformation preserves the joint law of the matched signals
+up to recoding and preserves their relevant information paths. We specify
+correspondences externally in the benchmark. The observer never receives
+$\phi$. This is a testable requirement for specified transformations,
+rather than an algorithm for deciding arbitrary program equivalence.
+
+\begin{proposition}[Recoding of a fixed assignment]
+For binary signals, independently complementing any subset of the six
+registers preserves $G$ up to cell relabeling, $S$, $R$ and $T$ if
+maximizers and the fitted orientation are unique and the graph is unchanged.
+\end{proposition}
+\begin{proof}
+A bijection permutes the entries of each contingency table and preserves
+the corresponding entropies. The preferred-query map is conjugated by the
+state and query recodings, preserving both terms of (\ref{eq:selection}).
+Complementing one of $P,Y$ reverses the fitted orientation. Complementing
+both preserves it. A recoding of $C$ permutes the two terms in the minimum.
+\end{proof}
+
+This proposition says nothing about whether a particular search will
+generate the corresponding assignment. Reordering two independent
+operations leaves the joint law unchanged but can defeat a search that
+always designates the earlier operand as memory. Empirical copy detection
+can also merge signals that coincide only in the observed sample.
+
+\subsection{Representation and recovery}
+
+Let $A,K_1,K_2$ be independent fair bits and define
+$M=A\oplus K_1\oplus K_2$. Any pair of $(M,K_1,K_2)$ leaves one bit of
+uncertainty about $A$, whereas the triple determines it:
+\begin{equation}
+ \HH(A\mid M,K_1)=\HH(A\mid M,K_2)=\HH(A\mid K_1,K_2)=1,
+ \qquad \HH(A\mid M,K_1,K_2)=0.
+\end{equation}
+An operation computing $P=M\oplus K_1\oplus K_2\oplus C$ can exhibit
+$R_z=1$ even though a search limited to pairs of its operands cannot
+decode the acquired value. This separates locating a relationship across
+a computation from recovering a representation at a particular internal
+cut. It assumes that $A$ itself remains observable upstream.
+
+\subsection{Indistinguishable programs}
+
+\begin{proposition}[Observation-relative equivalence]
+If two mechanisms induce the same probability law on a view $O$, every
+statistic of that view has the same law under the two mechanisms. With
+equal priors every forced binary classifier has error $1/2$.
+\end{proposition}
+\begin{proof}
+For a statistic $f$, the probability of any event $f(O)\in E$ is the
+probability of $O\in f^{-1}(E)$ under the common law. If the classifier
+selects the first mechanism with probability $p$, its average error is
+$[(1-p)+p]/2$. Independent randomization does not change the result.
+\end{proof}
+
+There are two applications. A private-table bypass can reproduce the
+learner's values and memory operations. Operand records can distinguish
+them when the prediction consumes a different argument. A format converter
+using $L[C,A]=A\oplus C$ preserves both the values and the operand
+records. In the latter pair, equal judgments satisfy the desired
+invariance. A theory demanding different judgments must specify what
+additional relationship in the larger system would justify them.
+
+\subsection{A bound on selector attribution}
+
+Two processes may propose the same query. Evidence that someone selected
+an informative interaction then supplies little evidence about who did so.
+Consider two observed proposal strings $U,V$ with Hamming distance $D$.
+One fixed, equally likely source supplies the intended sends. Proposal
+laws agree across source worlds. A relay observes both proposals and
+the source and may substitute at most $k$ symbols. No other observation
+carries source information conditional on proposals and sends.
+
+\begin{proposition}[Relay risk]
+Under this observation contract, the minimax forced-choice error is
+\begin{equation}
+ R^*(k)=\tfrac12\Pr(D\leq 2k).
+ \label{eq:relay}
+\end{equation}
+\end{proposition}
+An observer can exclude one proposal whenever the two radius-$k$ balls
+are disjoint. On their overlap a relay can erase source evidence even
+when acting online (Appendix~\ref{app:relay}). This bound concerns the
+source of an interaction. Its consequences may still be readily observable.
+
+\section{Provenance-constrained search}
+
+\subsection{From direct operands to reachability}
+
+The broad baseline looks for a binary operation combining an earlier
+memory register and a later context. It follows unary copies or inversions
+backwards, identifies a dispatch and considers later consumers of the
+same context as possible outcomes. The indexed version further requires
+an exact match of the two outcome operands. This makes lookup cheap
+when the pair identifies a job. It also makes an alias of either operand
+potentially decisive.
+
+Our transitive search computes the strict ancestors $\anc(v)$ of each
+register in topological order. For binary register $v$, form a training
+key by complementing its samples if its first sample is one. Two keys
+match precisely when their training sequences coincide up to inversion.
+If matching ancestors resolve to one representative, reuse it. Otherwise
+keep $v$ distinct. The graph of physical registers remains intact. In
+particular, two disconnected but numerically equal roots stay separate.
+
+We index representative registers by unordered pairs of incomparable
+ancestor representatives. This permits $B$ and $C$ to supply $P$ and
+$Y$ through different numbers of intermediate operations. The two
+signals $A$ and $C$ must also be incomparable. Either may appear first
+in a valid execution order. A candidate outcome must differ from $P$,
+must not be upstream of $P$, and must have no represented dispatch
+ancestor. These are structural priors. An outcome downstream of the
+dispatch through a logged environmental path may consequently be excluded.
+
+\begin{figure}[ht]
+\centering
+\begin{tabular}{@{}c@{\qquad}c@{\qquad}c@{}}
+\toprule
+Learner & Format conversion & Private bypass\\
+\midrule
+$Q\to A\to M$ & $Q\to A\to M$ & $Q\to A\to M$\\
+$P=M\oplus C$ & $P=L[C,M]$ & $P=\theta_Q\oplus C$\\
+$M\to P$ & $M\to P$ & $Q\to P$\\
+\bottomrule
+\end{tabular}
+\caption{Matched computations. In every column the program reads $M=A$.
+The observer sees recoded values and supplied operands. The equations
+are available only to the evaluator.}
+\label{fig:twins}
+\end{figure}
+
+\subsection{Procedure}
+
+\begin{enumerate}
+\item Split executions in half. Construct ancestors, empirical
+representatives and the ancestor-pair index from the graph and first half.
+\item For each candidate $P$, enumerate representative ancestors $A$
+and earlier dispatch ancestors of $A$. Within each represented dispatch
+class retain the last physical predecessor in the recorded order.
+\item Enumerate $B$ upstream of the dispatch and $C$ upstream of $P$
+but incomparable with $A$. Retrieve compatible $Y$ from the index.
+For each tuple fit the information contrasts and orientation.
+\item Discard tuples lacking support, a sufficient information contrast
+in each state, or initial predictive agreement. Apply the held-out
+selection, transfer and reuse tests of Appendix~\ref{app:tests}.
+\item Return every surviving physical tuple. Separately test whether
+one or two direct operands of $P$ suffice to reconstruct $A$. Preserve
+unresolved alternatives when a unique assignment is requested.
+\end{enumerate}
+
+The procedure estimates dependence on the observed distribution.
+It cannot verify that an operator used all its arguments. For example
+adding $0\cdot A$ to an otherwise correct prior prediction can create an
+operand edge without adding information. This is a reason to report
+provenance and predictive measurements separately.
+
+\subsection{Cost}
+
+Write $v=|V|$, $a_i=|\anc(i)|$ and let $K$ count candidate tuples reaching
+the numerical filters. Explicit ancestor storage costs
+$O(\sum_i a_i)$. A pair index can contain up to
+$\sum_i {a_i\choose 2}$ entries before reductions by comparability and
+recoding. These bounds can reach quadratic and cubic order in $v$,
+respectively. The numerical passes cost $O(nK)$ for fixed alphabets and
+bounded prediction arity. Enumeration, set operations and optional
+subset reconstruction add separate costs. For prediction arity $d$ the
+diagnostic examines at most $d+{d\choose2}$ subsets per accepted path.
+
+For an index key shared by $p$ prediction candidates and $y$ possible
+outcomes, there can be $py$ pairings. Consequently a trace consisting
+of many shallow, mostly independent jobs and a trace of equal width
+dominated by one shared pair can have very different costs.
+
+\section{Experiments}
+
+\subsection{Evaluation design}
+
+The benchmark is a vectorized register machine. Each instruction
+computes one array and records the registers supplied to it. Repetitions
+share a program structure. Interleaving changes where operations occur in
+a trace without simulating resource contention. The primary endpoint is
+recovery of all six designated physical registers. A hit on an equivalent
+but different register does not count as an exact match. An additional
+link is any returned tuple outside the designated set. A unique hit has
+no competing tuple for the same reply register.
+
+We distinguish three sources of evidence. A population-specific
+observer decomposes success into grouping, selection and transfer.
+The transitive search is evaluated separately against the two frozen
+direct-operand baselines on identical inputs. Finally, a diagnostic ranks
+competing assignments on fresh populations. The algorithms, controls and
+seeds are pinned in Appendix~\ref{app:repo}. These studies were developed
+iteratively. Fresh seeds test sampling variability within a mechanism.
+They do not turn a development mechanism into an independent test of
+generalization.
+
+\subsection{Eight interleaved workflows}
+
+Each population contains eight workflows, each observed over 2,048
+executions. In each execution a client independently uses a common
+service table with probability $.35$ and otherwise uses a private table.
+All clients share the context. The first call produces delivery, storage
+and read records even when the reply is subsequently ignored. This
+prevents identifying learning merely by the presence of a read.
+
+Table~\ref{tab:population} separates actual task accuracy from observer
+judgments. The evaluator knows which inputs repeat. The observer tests
+agreement in both inferred context strata without being told which is
+novel. Appendix~\ref{app:programs} specifies the policies.
+
+\begin{table}[ht]
+\centering\small
+\caption{Population-specific observer on 20 follow-up populations.
+Task accuracies pool held-out executions. The final three columns count
+populations passing each criterion.}
+\label{tab:population}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Workflow & Repeat (\%) & Novel (\%) & Selection & Transfer & Both\\
+\midrule
+Immediate consumer & 51.3 & 49.4 & 20 & 0 & 0\\
+Cache & 100 & 50.6 & 20 & 0 & 0\\
+Passive learner & 100 & 75.4 & 0 & 20 & 0\\
+Random explorer & 100 & 74.2 & 0 & 20 & 0\\
+Active learner & 100 & 92.7 & 20 & 20 & 20\\
+Feedback controller & 100 & 10.6 & 20 & 0 & 0\\
+Prior-informed client & 100 & 92.4 & 20 & 0 & 0\\
+Distributed learner & 100 & 92.4 & 20 & 20 & 20\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The cache predicts exact repeats perfectly. Its success on novel inputs
+is close to chance. The passive learner and random explorer achieve
+the roughly $75\%$ expected from (\ref{eq:accuracy}) without selective
+acquisition. The prior-informed client matches the active learner's
+accuracy but lacks the path from reply to prediction. The controller's
+especially low novel accuracy follows from holding the old bit when the
+new argument requires inversion. This is a property of the constructed
+task and controller, not a general weakness of feedback control.
+
+\paragraph{Grouping and localization.}
+The population-specific observer removes registers with at least four
+children, computes weakly connected components and refines the client
+interior by excluding candidate task and service registers. It recovers
+120 of 160 complete workflow groups and 140 of 160 client interiors.
+All 160 reply--outcome pairs are correctly associated. When the task
+input is shared as well, both incoming edges of each outcome disappear
+during hub removal. Complete group recovery falls to zero while client
+interior recovery remains 140/160 and reply--outcome association remains
+160/160. Thus useful functional associations can survive the failure of
+a particular partition. This experiment does not show that they suffice
+to reconstruct an autonomous agent.
+
+\paragraph{Robustness.}
+The first population observer looked for replies with two downstream
+branches. Pruning unused unary leaves reduced joint detection from
+40/40 to 0/40. A revision allowing one equivalent downstream signal and
+requiring training information recovered 40/40 on fresh pruned traces.
+We retain this failure because the removed records had no relevance
+to the client's subsequent prediction.
+
+On a separate 20-seed comparison, the transitive algorithm recovered
+40/40 target tuples with no extras in each of the standard, doubly
+shared, rescheduled and pruned conditions. Both direct-operand VM
+baselines missed all standard targets. Under rescheduling each returned
+20 correct and 20 additional tuples. The transitive detector also
+retained the format converter's flag in every paired run. Replacing
+the active learner with a private-table bypass left only the distributed
+learner flagged, as expected. Perfect dispatch removed the comparative
+evidence for both learners and yielded 0/40 joint detections.
+
+\subsection{Does the decision survive changes of implementation?}
+
+Each program in Table~\ref{tab:forms} was executed on 20 seeds with
+1,024 samples per seed. The first eleven were known during method
+development. They isolate implementation dependencies by preserving the
+task and external behavior while changing the recorded computation.
+
+\begin{table}[ht]
+\centering\small
+\caption{Exact register recovery out of 20 runs per implementation.
+The final three rows were introduced after the transitive detector
+was frozen.}
+\label{tab:forms}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Implementation & Broad & Indexed & Transitive\\
+\midrule
+Direct &20&20&20\\
+Inverted memory &20&20&20\\
+Eight copies &20&20&20\\
+Context available before acquisition &0&0&20\\
+Task input alias &20&0&20\\
+Context alias &0&0&20\\
+Relayed dispatch &0&0&20\\
+Input assembled from two registers &20&20&20\\
+Mask and decode &0&0&20\\
+Three-operand outcome &20&0&20\\
+Combined rewrites &0&0&20\\
+\midrule
+Development total &120&80&220\\
+\midrule
+Fused decoding and prediction &0&0&20\\
+Three-share prediction &0&0&20\\
+Disconnected context records &0&0&0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All 220 development hits of the transitive search were unique. Across
+the fourteen forms it returned no links in 280 prior-informed or 280
+random-query runs. Repeated seeds within each form share the same
+mechanism, and the negative controls cover only two particular ways
+of breaking the signature.
+
+The baseline failures have different origins. An indexed join on register
+identity misses a copied task input. A temporal rule that assumes memory
+precedes context reverses their roles when context is supplied earlier.
+Tracing only unary operations stops at a two-operand decoding step.
+The transitive procedure allows all three variations by comparing
+reachable endpoints. It still requires a visible common source. In the
+last row two roots register the same external bit independently. They
+are numerically equal but no common computational origin is recorded.
+The search generates no candidate.
+
+\paragraph{Which representation did the observer recover?}
+When masking is followed by explicit decoding, the prediction has a
+single operand that reconstructs $A$. With fused decoding the smallest
+witness contains the masked value and its key. In the three-share program
+there is no accepted one- or two-operand witness in any run. The path
+itself remains identifiable in all 20 runs. The algorithm therefore
+does not require a decoder for the intermediate representation at the
+chosen cut. It still observes the original reply and the later prediction.
+
+\subsection{Evidence as a function of sample size and policy}
+
+In the eight-program scaling mix, each run includes three live variants
+and five controls. Across 20 seeds all three methods recover respectively
+1, 26, 59 and 60 of 60 targets at $n=64,128,256,512$. Recovery remains
+60/60 at 1,024, 4,096 and 16,384. The agreement between methods here
+reflects the simple supported program shapes.
+
+The shape of the selection curve has a less obvious explanation. In the
+symmetric task each rare state--choice cell receives $n(1-s)/4$
+training examples in expectation. At $s=.95$ and $n=128$ this is only
+1.6 observations, below the required four. At the opposite extreme,
+the $.05$ selection margin requires $s>.55$ in the population. Both
+very weak selection and nearly perfect selection can therefore impede
+discovery. At 8,192 samples all three observers accepted 18/40 at
+$s=.55$, 40/40 at $.575$ and 0/40 at $1$.
+
+To weaken reuse, the program substitutes an independent fair bit for
+the reply with probability $1-r$ inside the prediction operation.
+The operand record is unchanged. The resulting prediction advantage is
+$sr/2$, so the $.10$ agreement threshold requires $r\geq .20/s$ in
+the population. At $s=.85$ this is approximately $.235$. At $r=.25$
+and 8,192 samples, the transitive search accepted 17/40 compared with
+33/40 for each direct baseline. At $r=.30$ all reached 40/40. Requiring
+agreement in both held-out contexts improves discrimination against a
+cache at the cost of sensitivity near this threshold. These cutoffs
+belong to the estimator, not to the underlying concept.
+
+\subsection{Computational and statistical scaling}
+
+Table~\ref{tab:time} gives paired wall-clock measurements at one shared
+context, with 1,024 samples per job. They exclude simulation and scoring.
+At 256 jobs the transitive search took about 1.64 times as long as
+the indexed search and about one tenth as long as the broad search.
+With private contexts the corresponding indexed, broad and transitive
+medians were 18.16, 20.57 and 42.16 ms. Relaxing direct adjacency
+is less costly than abandoning indexing when fan-out is high.
+
+\begin{table}[ht]
+\centering\small
+\caption{Median search time in milliseconds over five paired seeds. All
+methods recovered all designated paths without extra links in this sweep.}
+\label{tab:time}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+Jobs & Indexed & Broad & Transitive\\
+\midrule
+8&0.60&0.91&1.28\\
+16&1.09&2.27&2.19\\
+32&2.51&8.33&4.96\\
+64&5.22&25.86&9.22\\
+128&9.17&101.97&19.56\\
+256&22.98&392.64&37.72\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Now let both $B$ and $C$ be shared and let each job independently
+choose a common service table with probability $h$ per execution.
+With probability $h^2$ a pair of jobs uses the same table. Before
+recoding, a prediction agrees with its own outcome with probability
+$.925$. It agrees with another job's outcome with probability
+$.5+.425h^2$. The population gap is consequently
+\begin{equation}
+ \Delta(h)=.425(1-h^2).
+ \label{eq:gap}
+\end{equation}
+The number of possible competitors increases with width while this
+gap decreases with sharing. These are separate sources of difficulty.
+
+At 64 jobs with independent tables the transitive search took 95.55 ms
+and produced no extra links. At $h=.75$ its median time rose to
+1,274 ms. It found all 320 designated tuples across five seeds and
+27,533 additional tuples, leaving zero uniquely assigned replies.
+The indexed and broad baselines added 17,510 and 22,470 respectively.
+In the transitive search another job's prediction can also qualify as
+a candidate outcome. Many additional links carry predictive information
+even though they cross the evaluator's job boundaries.
+
+\paragraph{Ranking compatible assignments.}
+In a subsequent diagnostic, we grouped accepted tuples by their first
+five registers and retained a uniquely strongest outcome by absolute
+prediction--outcome agreement. Ties led to abstention. With 16 jobs,
+1,024 samples and 20 new seeds, the rule recovered 320/320 at each of
+$h=0,.75,.95$. At $.99$ it produced 313 correct, two wrong and five
+unresolved assignments. At $h=1$ all 320 remained unresolved. The
+diagnostic assumes one intended outcome and reuses the full sample
+for ranking. Its success does not provide an independent significance
+test for unique attribution.
+
+\section{Discussion}
+
+\subsection{How much modeling does one bit establish?}
+
+In the minimal service, one bit selects between two possible functions.
+The learner already contains the transformation needed to use that bit.
+Its achievement is to acquire the parameter relevant to this execution
+and carry it into a different interaction. Calling this elementary
+modeling makes a substantive commitment. The same functional judgment
+should apply to an ordinary computation implementing the same dependence.
+The paired format converter satisfies precisely that requirement.
+
+A cache illustrates why the distinction is relative to the family of
+contexts. A table of exact responses is an excellent model on a domain
+consisting only of previously encountered inputs. On a domain containing
+a new argument, a single stored response may be inadequate unless the
+system knows how to transform it. Our transfer score measures performance
+over the two contexts present in the benchmark. It supplies no guarantee
+about arbitrary changes of distribution.
+
+Likewise, a preference for a useful query does not show that the client
+evaluated information gain. The active client and several controls use
+the same fixed selection rule. A scheduler outside the client could
+implement that rule. The observer estimates agreement with an empirically
+informative choice. It does not reconstruct the reasoning that generated
+the choice or establish that a client represented its own uncertainty.
+
+\subsection{What provenance contributes}
+
+The private-table bypass demonstrates the benefit of observing operands
+in addition to values. The disconnected-context failure demonstrates its
+cost when the graph is incomplete. An observer could treat similar roots
+as candidates for a common source, but this would require a model of
+coincidental agreement and common inputs. Automatically merging such
+roots would discard precisely the distinction that matters for source
+attribution.
+
+These results suggest reporting a set of possible functional organizations
+at a specified observational resolution. A source may be unresolved even
+when every plausible organization contains a selective reuse path.
+Conversely a uniquely logged workflow may carry too little variation
+to establish selective acquisition. A single scalar agency score would
+hide both distinctions.
+
+\subsection{Scope and limitations}
+
+All main tasks use binary data, a stable graph and aligned repetitions.
+Neither the number of seeds nor the width sweep establishes external
+validity for asynchronously executing software, learned neural
+representations or workloads with changing graph topology. The distributed
+case implements handoffs inside one VM. It does not test a population of
+independently trained agents negotiating a shared task.
+
+Program forms selected because earlier methods failed on them are
+development cases. Even 20 successes in 20 independent draws from a
+fixed mechanism give a two-sided $95\%$ Wilson lower endpoint of only
+about $.84$. Jobs in one population share data, and paired methods
+reuse executions. Treating every register or tuple as an independent
+replication would greatly overstate precision. Timings are local
+measurements and omit the cost of collecting real operand traces.
+
+\subsection{Future work: from selective modeling to intervention discovery}
+
+A program can choose an informative observation while leaving the
+observed mechanism unchanged. Conversely, a disturbance can change a
+mechanism without any subsystem learning from it. The present experiments
+do not establish that the observer can identify interventions or infer
+causal effects from them.
+
+A separate study could ask whether a discovered subsystem sometimes
+replaces an ordinary dependency of an environmental variable, and
+whether downstream relationships remain stable during that replacement.
+Identifying such episodes and justifying their use for causal estimation
+are distinct tasks. Endogenous selection can depend on unobserved causes
+of the outcome. A suitable evaluation would compare observers given the
+same anonymous signals, reserve known interventions for independent
+scoring, and include cases in which causal direction should remain
+unresolved. Whether recovered evidence then improves agent-boundary
+discovery is an open question.
+
+\section{Conclusion}
+
+A passive observer can locate selective cross-context reuse in the
+tested programs without supplied workflow boundaries or a decoder for
+every intermediate representation. Following transitive provenance
+removed failures due to aliases, timing and encoding while preserving
+the distinction between a reply and an independently accessed prior.
+The same relaxation admitted many competing assignments in correlated
+populations. The strongest supported claim concerns a functional
+relationship within a specified view. Whether that relationship
+identifies a unique subsystem depends on what the view preserves and
+what alternatives the observed executions contain.
+
+\appendix
+\section{Proof of the relay bound}\label{app:relay}
+
+Condition on proposals $U,V$. For a received string $Z$, retain each
+proposal at Hamming distance at most $k$ from $Z$. The true proposal
+survives. If $D>2k$, the triangle inequality precludes two survivors.
+A fair guess on two survivors therefore gives error at most
+$\frac12\Pr(D\leq 2k)$.
+
+For the converse, forward agreements unchanged. On successive
+disagreements alternate between sending the symbol proposed by $U$ and
+the symbol proposed by $V$. If the next edit would exceed the budget,
+forward the true source instead. For $D\leq 2k$ either source can
+generate the same alternating output because neither needs more than
+$\lceil D/2\rceil$ edits. Conditional on this event the two worlds have
+the same observations. Their equal prior implies error at least one half
+on this event. This proves (\ref{eq:relay}) with an online relay.
+
+For independent disagreements of probability $d$,
+\[
+ R^*(k)=\frac12\sum_{j=0}^{\min(2k,n)}
+ \binom nj d^j(1-d)^{n-j}.
+\]
+Visible erasures replace $2k$ by $k$ when disagreements are erased first.
+The statement assumes two known proposals and no trusted pre-edit source
+record. Anonymous searches may have more candidates. The bound does not
+apply to an observer that directly reads the original source identity.
+
+\section{Estimation and decision rules}\label{app:tests}
+
+Information quantities use empirical categorical frequencies, base-two
+logarithms and the convention $0\log 0=0$. The transitive implementation
+splits the first $\lfloor n/2\rfloor$ executions from the remainder.
+On training data require at least four samples per $(b,q)$ cell,
+$|\widehat{\Pr}(P=Y)-.5|\geq .10$ and
+$\min_b|\widehat G(b,0)-\widehat G(b,1)|\geq .10$ bit. The sign of
+training agreement relative to $.5$ fixes the prediction orientation.
+
+For $m$ test executions let $r$ count ones in $q^*(B)$, $s_1$ count
+ones in $Q$ and $l$ count simultaneous ones. Conditional on fixed margins
+and exchangeable assignment under the null, the excess match and upper
+tail are
+\[
+ \widehat S=\frac{2}{m}\left(l-\frac{rs_1}{m}\right),
+ \qquad
+ p_{\rm sel}=\sum_{j=l}^{\min(r,s_1)}
+ \frac{\binom rj\binom{m-r}{s_1-j}}{\binom m{s_1}}.
+\]
+For $L>0$ training survivors require $\widehat S>.05$ and
+$p_{\rm sel}\leq .01/L$. Require at least four test examples per
+context, $\widehat T>.60$ and $\widehat R>.01$ bit. These additional
+filters are empirical gates. The conditional test addresses a selection
+null under exchangeability. It is not a calibrated probability that
+the whole inferred graph is correct. Serial feedback can violate the
+exchangeability assumption.
+
+The reconstruction diagnostic fits a deterministic table to one or two
+direct inputs of $P$. It requires at least four observations of each
+possible input combination, zero training errors and exact prediction
+of $A$ on the test sample. It reports the smallest successful size
+examined. Failure is relative to those candidate subsets.
+
+\section{Population policies and observation boundary}\label{app:programs}
+
+The population-specific observer of Table~\ref{tab:population} is distinct
+from the transitive algorithm. It pairs candidate replies with outcomes
+by training conditional information, uses a selection correction of
+$.01/|V|$, and tests descendants consuming the shared context with
+minimum held-out agreement above $.60$ and held-out reply information
+above $.10$ bit. It requires a path from the earlier task state to
+dispatch. The raw comparison has values and order alone. All views
+exclude policy IDs and evaluator roles.
+
+\begin{description}
+\item[Immediate consumer and cache.]
+Both choose $B$ with probability $.85$. The consumer delivers the
+reply and guesses independently on the later task. The cache supplies
+the last reply at $C=0$ and guesses at $C=1$.
+\item[Passive learner and random explorer.]
+The passive client's address arrives externally. The explorer computes
+its own address by combining $B$ with fair noise. Both transform the
+reply by XOR with $C$.
+\item[Active and distributed learners.]
+Both choose $B$ with probability $.85$ and transform the stored reply.
+The distributed variant inserts separate handoffs for dispatch and
+storage. Scoring uses the physical dispatch register.
+\item[Controller.]
+Following a dispatch mismatch the probability of another error falls
+from $.25$ to $.05$. It holds its last reply as output. The feedback
+signal concerns tracking the task address.
+\item[Prior-informed client.]
+It issues the selective query, writes and reads the reply, then uses
+the private table at $Q$ for its output. Paired replacements of the
+active learner test this bypass and the equivalent lookup operation
+of Figure~\ref{fig:twins}.
+\end{description}
+
+\section{Experimental lineage}\label{app:lineage}
+
+The project progressed from anonymous time series to delayed retention,
+transfer and selective query choice. Relay and shared-service controls
+then separated the issuer of a query from the consumer of its reply.
+Removing assigned timing slots exposed a false interpretation of
+answer--memory dependence as selection. Program rewrites subsequently
+exposed failures of direct operand matching. These failures motivated
+the population and transitive studies reported here. The \logbook{}
+preserves the intermediate methods, unsuccessful controls and follow-up
+decisions.
+
+\section{Reproducibility}\label{app:repo}
+
+The \repo{} and \logbook{} are pinned to revision
+\texttt{1249ca3db99d}. Under \texttt{uad\_renewal/scripts/},
+\texttt{run\_population.py} contains the grouped and pruned comparisons.
+\texttt{run\_info.py} compares the three searches on 3,960 workloads
+(11,880 method records). \texttt{run\_info\_rank.py} adds 100 diagnostic
+runs. The linked log gives commands, seed ranges and benchmark grids.
+Method records sharing one workload are paired.
+
+\begin{thebibliography}{9}
+\bibitem[Conant and Ashby(1970)]{regulator}
+Conant, R. C., \& Ashby, W. R. (1970).
+Every good regulator of a system must be a model of that system.
+\textit{International Journal of Systems Science, 1}(2), 89--97.
+
+\bibitem[Cover and Thomas(2006)]{information}
+Cover, T. M., \& Thomas, J. A. (2006).
+\textit{Elements of information theory} (2nd ed.). Wiley.
+
+\bibitem[Zarncke(2025)]{uad}
+Zarncke, G. (2025).
+\href{https://github.com/GunnarZarncke/agency-detect/tree/1249ca3db99daa2000bf1576e98ecd06e66cb10e/docs/papers/unsupervised-agent-discovery}{\textit{Foundations of unsupervised agent discovery in raw dynamical systems}}.
+AE Studio.
+\end{thebibliography}
+\end{document}
