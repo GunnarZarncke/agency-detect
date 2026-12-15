@@ -74,3 +74,7 @@ for historical imports, stage-specific scripts, baselines and reproduction.
 ## Dependency replacement
 
 Run `python -m uad_renewal.benchmark_replacement` for the [passive switch benchmark](../docs/EXPERIMENTS.md#anonymous-dependency-replacement).
+
+## Paired causal probes
+
+See [benchmark and results](../docs/EXPERIMENTS.md#paired-causal-probes) for dependency shifts, predictive reuse, graph recovery and telemetry.

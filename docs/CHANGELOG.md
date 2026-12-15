@@ -291,3 +291,7 @@ remain available with the paper.
 ## Anonymous dependency replacement
 
 Added a passive switch benchmark with values-only and provenance comparisons, modeling-based orientation and causal controls.
+
+## Paired causal probes
+
+Compared generalized dependency shifts, selective reuse, causal recovery and telemetry in matched binary systems.

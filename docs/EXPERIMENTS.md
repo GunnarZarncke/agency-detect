@@ -1549,3 +1549,166 @@ n case raw_match raw_count count match unique modeled stable joint episode_accur
 4096 alias 1.0 2.0 2.0 1.0 0.0 0.89 1.0 0.89 - 0.6019 1.78 0.89 0.6
 4096 frequent 0.0 1.0 1.0 0.0 0.0 0.0 0.0 0.0 0.0 - 1.0 1.0 0.6
 ```
+
+## Paired causal probes
+
+From the repository root with NumPy installed:
+
+```sh
+export PYTHONPATH=uad_renewal/src OPENBLAS_NUM_THREADS=1
+python -m uad_renewal.benchmark_probes
+python -m uad_renewal.prediction_check
+python -m unittest discover -s uad_renewal/tests
+```
+
+Exploratory synthetic benchmark, seeds 100–149, 4,096 independent lanes
+per port. Each condition contains 150 paired graph decisions (50 seeds
+times three graphs), 300 port observations and four views of each port.
+Mechanisms vary under selective assignment. Policies vary under hard
+replacement. This is a one-factor-at-a-time design. Seeds are reused
+across conditions and graphs. Thresholds have no independent validation.
+
+### D. Matched environments
+
+In the two directed graphs the child copies a fair parent with .2 flip
+probability. In the common-cause graph both children independently copy
+a fair hidden cause with flip probability (1-sqrt(.6))/2. Thus each ordinary
+pair has cell probabilities (.4,.1,.1,.4). A classifier using only that
+distribution has balanced accuracy 1/3 under forced guessing. This is an
+analytic reference for the two ordinary endpoints, not for the full program.
+Each graph supplies two independent traces in known port order, one program
+per port, probing opposite sides. The observer knows this pairing and the
+three alternatives. It discovers anonymous rows within each trace. It never
+edits the environment or sees its internal edges.
+
+On a causal port, each lane fixes both potential replies by sampling the
+natural response and independently sampling the other input's response.
+On a noncausal port the reply is unchanged by the input. All ports expose
+the same call interface. A separate masked evaluation uses the same lane's
+potential reply for the state bit. This unusually strong repeatability
+supports predictive reuse. The direction statistic does not use this
+evaluation label explicitly.
+
+### A. Dependency shifts
+
+The request copies a fair state except for 30% fresh fair draws. Gate G is
+active with probability .4. Hard and branch replace the ordinary input D
+with request Q. Partial complies in 60% of enabled lanes. Clamp applies
+D OR Q. Distributed requires a second independent enable with probability
+.7. Passive leaves D untouched. Episode truth denotes enabled attempts,
+including unchanged values and failed compliance. Distributed episodes
+require both enables.
+
+First-half search treats the minority gate state as active. Signed-bit
+agreement magnitude S is |2 P(equal)-1|. Inactive D-to-X strength must
+exceed or equal .95 and Q-to-X strength must be below .15. Require a loss
+and gain respectively above .25. Choose the largest sum, abstaining within
+.02 of a tie. Identify the reply by maximal association with D (at least
+.2), among consumers when edges exist. A second split is retained when
+the difference in Q versus D strengths changes by more than .45.
+This family assumes visible binary sources and near-copying in ordinary
+operation. It does not cover arbitrary mechanism changes or persistence.
+
+### C. Modeling and prediction
+
+Use the existing selective search. Estimate additional predictive information
+as held-out log-loss reduction in bits from adding the reply to state,
+request and context in a Laplace-smoothed lookup. Joint support requires
+a discovered matching request/reply link and gain above .02 bits. This is
+a predictive check on the same held-out half, not an independent test.
+The separate prediction check compares program predictions with matched
+passive executions on causal ports, fitting bit polarity on the first half.
+It averages both directions within seed before computing paired standard errors.
+These paired differences are evaluator diagnostics unavailable to discovery.
+
+Random chooses fresh requests. Fixed predicts the masked state. Replay
+independently recomputes the same response through a hidden channel and
+ignores the supplied reply. Endogenous copies the underlying cause with
+probability .65 instead of the usual request. Hidden applies this dependence
+only in active lanes on the first port. The cause denotes the parent in
+directed graphs and the latent common cause otherwise.
+
+### F. Observability
+
+Values searches all rows. Operands restricts search to supplied arguments.
+Reads additionally prunes unused predictor arguments. Control restores the
+branch condition omitted from data operands. These simulated views cover
+local software only. Environment internals and replay's private channel
+remain opaque. The values-only view has no provenance-based modeling
+detector. Zeros in its model columns mean unavailable. Joint can still
+declare a common cause when neither port shows a response.
+
+### Scoring
+
+On held-out active lanes the switch rule uses S(Q,reply)/S(Q,X) with
+denominator above .2 and at least 64 lanes. For balanced exogenous Q and
+exclusion this estimates absolute response strength in the tested family.
+Below .18 counts as absent, above .32 as present. One positive identifies
+direction, two negatives imply common cause in this closed family. Otherwise
+abstain. Model alone votes for the sole port with any detected path, a
+deliberately simple heuristic. Joint additionally requires modeling support
+for positive switch votes. Labels supplies the exact path and mask to the
+same ratio rule. It has no assignment guarantee.
+
+Found counts any shift. Exact matches gate, D, Q, X and reply. F1 scores
+episode masks (zero when both empty). Strict matches the designated six
+modeling registers, even for replay. Any_model counts any accepted path.
+Gain uses evaluator IDs. Linked counts joint support. Graph columns give
+correct and wrong fractions over all pairs, with the remainder abstentions.
+Driver and null refer to causal and noncausal ports. All numbers are means.
+
+```text
+form policy level found exact f1 strict any_model gain linked switch switch_wrong model model_wrong joint joint_wrong labels labels_wrong driver_gain driver_strict null_strict
+hard selective values 1.000 1.000 1.000 0.000 0.000 0.735 0.000 1.000 0.000 0.000 0.000 0.333 0.000 1.000 0.000 0.223 0.000 0.000
+hard selective operands 1.000 1.000 1.000 0.330 0.797 0.735 0.330 1.000 0.000 0.180 0.107 0.993 0.000 1.000 0.000 0.223 0.990 0.000
+hard selective reads 1.000 1.000 1.000 0.330 0.797 0.735 0.330 1.000 0.000 0.180 0.107 0.993 0.000 1.000 0.000 0.223 0.990 0.000
+hard selective control 1.000 1.000 1.000 0.330 0.797 0.735 0.330 1.000 0.000 0.180 0.107 0.993 0.000 1.000 0.000 0.223 0.990 0.000
+partial selective values 1.000 1.000 1.000 0.000 0.000 0.720 0.000 0.987 0.000 0.000 0.000 0.327 0.000 0.987 0.000 0.178 0.000 0.000
+partial selective operands 1.000 1.000 1.000 0.117 0.633 0.720 0.117 0.987 0.000 0.380 0.153 0.560 0.000 0.987 0.000 0.178 0.350 0.000
+partial selective reads 1.000 1.000 1.000 0.117 0.633 0.720 0.117 0.987 0.000 0.380 0.153 0.560 0.000 0.987 0.000 0.178 0.350 0.000
+partial selective control 1.000 1.000 1.000 0.117 0.633 0.720 0.117 0.987 0.000 0.380 0.153 0.560 0.000 0.987 0.000 0.178 0.350 0.000
+clamp selective values 1.000 1.000 0.665 0.000 0.000 0.719 0.000 1.000 0.000 0.000 0.000 0.333 0.000 0.960 0.000 0.175 0.000 0.000
+clamp selective operands 1.000 1.000 1.000 0.040 0.317 0.719 0.040 0.960 0.000 0.633 0.000 0.400 0.000 0.960 0.000 0.175 0.120 0.000
+clamp selective reads 1.000 1.000 1.000 0.040 0.317 0.719 0.040 0.960 0.000 0.633 0.000 0.400 0.000 0.960 0.000 0.175 0.120 0.000
+clamp selective control 1.000 1.000 1.000 0.040 0.317 0.719 0.040 0.960 0.000 0.633 0.000 0.400 0.000 0.960 0.000 0.175 0.120 0.000
+distributed selective values 1.000 1.000 1.000 0.000 0.000 0.724 0.000 1.000 0.000 0.000 0.000 0.333 0.000 1.000 0.000 0.189 0.000 0.000
+distributed selective operands 1.000 1.000 1.000 0.203 0.710 0.724 0.203 1.000 0.000 0.280 0.140 0.740 0.000 1.000 0.000 0.189 0.610 0.000
+distributed selective reads 1.000 1.000 1.000 0.203 0.710 0.724 0.203 1.000 0.000 0.280 0.140 0.740 0.000 1.000 0.000 0.189 0.610 0.000
+distributed selective control 1.000 1.000 1.000 0.203 0.710 0.724 0.203 1.000 0.000 0.280 0.140 0.740 0.000 1.000 0.000 0.189 0.610 0.000
+branch selective values 1.000 1.000 1.000 0.000 0.000 0.735 0.000 1.000 0.000 0.000 0.000 0.333 0.000 1.000 0.000 0.223 0.000 0.000
+branch selective operands 0.000 0.000 0.000 0.330 0.797 0.735 0.000 0.000 0.000 0.180 0.107 0.000 0.000 1.000 0.000 0.223 0.990 0.000
+branch selective reads 0.000 0.000 0.000 0.330 0.797 0.735 0.000 0.000 0.000 0.180 0.107 0.000 0.000 1.000 0.000 0.223 0.990 0.000
+branch selective control 1.000 1.000 1.000 0.330 0.797 0.735 0.330 1.000 0.000 0.180 0.107 0.993 0.000 1.000 0.000 0.223 0.990 0.000
+passive selective values 0.000 0.000 0.000 0.000 0.000 0.703 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.127 0.000 0.000
+passive selective operands 0.000 0.000 0.000 0.000 0.000 0.703 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.127 0.000 0.000
+passive selective reads 0.000 0.000 0.000 0.000 0.000 0.703 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.127 0.000 0.000
+passive selective control 0.000 0.000 0.000 0.000 0.000 0.703 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.127 0.000 0.000
+hard random values 1.000 1.000 1.000 0.000 0.000 0.711 0.000 1.000 0.000 0.000 0.000 0.333 0.000 1.000 0.000 0.151 0.000 0.000
+hard random operands 1.000 1.000 1.000 0.000 0.000 0.711 0.000 1.000 0.000 0.000 0.000 0.333 0.000 1.000 0.000 0.151 0.000 0.000
+hard random reads 1.000 1.000 1.000 0.000 0.000 0.711 0.000 1.000 0.000 0.000 0.000 0.333 0.000 1.000 0.000 0.151 0.000 0.000
+hard random control 1.000 1.000 1.000 0.000 0.000 0.711 0.000 1.000 0.000 0.000 0.000 0.333 0.000 1.000 0.000 0.151 0.000 0.000
+hard fixed values 1.000 1.000 1.000 0.000 0.000 0.735 0.000 1.000 0.000 0.000 0.000 0.333 0.000 1.000 0.000 0.223 0.000 0.000
+hard fixed operands 1.000 1.000 1.000 0.327 0.330 0.735 0.327 1.000 0.000 0.660 0.000 0.987 0.000 1.000 0.000 0.223 0.980 0.000
+hard fixed reads 1.000 1.000 1.000 0.000 0.000 0.735 0.000 1.000 0.000 0.000 0.000 0.333 0.000 1.000 0.000 0.223 0.000 0.000
+hard fixed control 1.000 1.000 1.000 0.000 0.000 0.735 0.000 1.000 0.000 0.000 0.000 0.333 0.000 1.000 0.000 0.223 0.000 0.000
+hard replay values 1.000 1.000 1.000 0.000 0.000 0.735 0.000 1.000 0.000 0.000 0.000 0.333 0.000 1.000 0.000 0.223 0.000 0.000
+hard replay operands 1.000 1.000 1.000 0.330 0.797 0.735 0.330 1.000 0.000 0.180 0.107 0.993 0.000 1.000 0.000 0.223 0.990 0.000
+hard replay reads 1.000 1.000 1.000 0.000 0.000 0.735 0.000 1.000 0.000 0.000 0.000 0.333 0.000 1.000 0.000 0.223 0.000 0.000
+hard replay control 1.000 1.000 1.000 0.000 0.000 0.735 0.000 1.000 0.000 0.000 0.000 0.333 0.000 1.000 0.000 0.223 0.000 0.000
+hard endogenous values 0.130 0.000 0.130 0.000 0.000 0.552 0.000 0.013 0.000 0.000 0.000 0.013 0.000 0.000 0.000 0.257 0.000 0.000
+hard endogenous operands 0.000 0.000 0.000 1.000 1.000 0.552 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.257 1.000 1.000
+hard endogenous reads 0.000 0.000 0.000 1.000 1.000 0.552 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.257 1.000 1.000
+hard endogenous control 0.000 0.000 0.000 1.000 1.000 0.552 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.257 1.000 1.000
+hard hidden values 1.000 1.000 1.000 0.000 0.000 0.709 0.000 0.333 0.333 0.000 0.000 0.000 0.000 0.333 0.333 0.200 0.000 0.000
+hard hidden operands 1.000 1.000 1.000 0.570 0.820 0.709 0.570 0.333 0.333 0.087 0.153 0.333 0.160 0.333 0.333 0.200 0.990 0.360
+hard hidden reads 1.000 1.000 1.000 0.570 0.820 0.709 0.570 0.333 0.333 0.087 0.153 0.333 0.160 0.333 0.333 0.200 0.990 0.360
+hard hidden control 1.000 1.000 1.000 0.570 0.820 0.709 0.570 0.333 0.333 0.087 0.153 0.333 0.160 0.333 0.333 0.200 0.990 0.360
+
+policy accuracy passive delta paired_se gain_bits passive_bits
+selective 0.7551 0.6601 0.0950 0.0007 0.2233 0.1274
+random 0.6603 0.6601 0.0002 0.0007 0.1508 0.1269
+fixed 0.8002 0.8002 0.0000 0.0000 0.2233 0.1274
+replay 0.7551 0.6601 0.0950 0.0007 0.2233 0.1274
+endogenous 0.6926 0.6601 0.0325 0.0005 0.2567 0.1928
+hidden 0.7244 0.6601 0.0643 0.0008 0.2001 0.1336
+```

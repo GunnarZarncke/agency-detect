@@ -155,3 +155,38 @@ under both programs. This ambiguity relies on telemetry recording supplied
 operands without guaranteeing functional use or visibility of hidden inputs.
 
 See [protocol and results](EXPERIMENTS.md#anonymous-dependency-replacement).
+
+## Paired causal probes
+
+[Design, commands and full results](EXPERIMENTS.md#paired-causal-probes)
+
+- **A.** With control provenance all five active selective forms recovered
+  all five registers and enabled episodes across 300 ports each. Passive
+  yielded no detections. Values-only clamp F1 fell to .665 despite correct
+  registers. A correlated split can look like a second enable.
+- **C.** On causal ports selective hard probes raised masked prediction
+  accuracy from .6601 to .7551 (paired difference .0950, SE .0007).
+  Random requests gained .0002. Replay exactly matched selective performance.
+  The state-only predictor reached .8002 either way. The selective program
+  copies replies even when the requested input differs from the later target.
+  It can improve on itself while losing to a simple prior. No intent or
+  necessity of experimentation follows.
+- **D.** With control provenance, shift-based graph recovery was 150/150
+  on hard, 148/150 on partial, 144/150 on clamp and 150/150 on distributed,
+  with remaining cases abstentions. Requiring modeling evidence reduced
+  correct fractions to .993, .560, .400 and .740. Under one-sided hidden
+  assignment bias both the shift rule and the label oracle got 50 right,
+  50 wrong and abstained on 50. Joint got 50 right, 24 wrong and abstained
+  on 76. Modeling filtered some errors without recovering further graphs.
+  Under pervasive endogeneity the control-constrained shift rule abstained
+  throughout because even inactive requests tracked natural inputs.
+- **F.** Operand views accepted the exact replay path on 99/100 causal
+  ports. Read telemetry removed every such hit while retaining 99/100
+  live hits. Omitting control edges suppressed all branch switch detections,
+  even though values alone sufficed. Incomplete provenance used as a hard
+  constraint can reduce recovery.
+
+The key open problem is recognizing when request variation is valid evidence.
+These results rely on paired opposite probes, strong effects, a restricted
+graph family and visible ordinary inputs. They do not establish causal
+identification in arbitrary programs or agent-boundary improvement.
