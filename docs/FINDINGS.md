@@ -224,3 +224,32 @@ environment. The poor result tests that grouping rule, not every possible
 use of replacement evidence. The modeling path overlaps the chosen target
 by construction. These tests give limited evidence for a boundary cue
 within this family and no general agent-discovery claim.
+
+## Common temporal UAD comparison
+
+[Protocol and complete scores](EXPERIMENTS.md#common-temporal-uad-comparison)
+
+The choice of starting granularity dominates some comparisons. On noise
+decoys at 2,000 steps mean matched Jaccard moved from .073 to 1.000 by
+changing the MI divisor from seven to three. On confounded decoys the
+same change reduced J from .906 to .425. Background channels compete
+for the cluster budget. Clean scores in a single configuration are weak
+evidence of transfer.
+
+Across five settings the single fine MI cut followed by E12 fusion
+averaged .843/.854 J at 500/2,000 steps versus .839/.833 for serial
+spotlight plus fusion. Serial search helped on confounded decoys at
+2,000 steps (.767 vs .425), but added no consistent advantage.
+Direction5 improved from .690 to .838 and led long-window pair F1 (.861).
+The settings use the same generator and count. Variant selection after
+this sweep needs independent evaluation.
+
+On a common proposal pool the long-window J means were .714 for cohesion,
+.677 for blanket, .495 for autonomy and .560 for equal ranks. Blanket
+improved over cohesion on three of five settings, with a large loss
+on noise. These results concern ranking imperfect candidates with
+estimated roles and compressed external state. They do not establish
+whether true partitions satisfy a blanket. Role recovery remained weak,
+at most .251 macro recall at 2,000 steps. A useful next diagnostic would
+fix true membership for scoring role inference separately and compare
+against role permutations.

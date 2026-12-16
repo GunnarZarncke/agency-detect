@@ -1832,3 +1832,198 @@ duplicate 2 1 0.209/0.399 0.302/0.485 0.131/0.290 0.433/0.563 0.293/0.474 0.235/
 joint 2 0 0.205/0.436 0.279/0.501 0.205/0.436 0.213/0.444 0.213/0.444 0.211/0.441 0.279/0.499 +0.000/0.000
 joint 2 1 0.279/0.443 0.385/0.531 0.279/0.443 0.290/0.454 0.290/0.454 0.279/0.442 0.385/0.533 +0.000/0.000
 ```
+
+## Common temporal UAD comparison
+
+Run from the root with NumPy, SciPy, scikit-learn and CPU PyTorch installed.
+
+```sh
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+export PYTHONPATH=.:$(echo */src | tr ' ' :)
+python scripts/comparison/run.py
+python -m unittest discover -s scripts/comparison
+```
+
+All rows use the unmodified learn_agents telemetry simulator. Ten seeds
+400–409, eight agents, 2,000 steps. The short condition takes the first
+500 steps of each run. Columns are permuted and all background channels
+are retained. Only evaluation uses role and membership labels. Cases:
+
+- noise/confound use SpotlightConfig with 12 independent or confounded
+  decoys and no shared world channels, two copies per role.
+- redundant/rich use 12 shared world channels and two/three copies
+  per role respectively, using E9–E12 simulation settings.
+- complex uses the E13 hard8_complex parameters, retaining all eight
+  mixed decoys that the agent-only E13 episode loader normally excludes.
+
+The first half of each prefix generates candidates. The second half
+assigns roles and scores validation criteria. This is a shared adapter
+comparison, not reproductions of historical leaderboard settings.
+No learned slots, external interventions or true agent counts are used.
+
+**Candidate generation.** Complete linkage on maximum discrete MI across
+lags -3 through 3 with eight quantile bins (batched, tested against the
+repository implementation). Direction uses the larger absolute partial
+correlation in either direction at lag one controlling for the target's
+past, monotone in Gaussian conditional MI. It symmetrizes for clustering
+and does not implement E21 value detection. Both use K=floor(N/7).
+Suffixes 5 and 3 change the divisor, added as a sensitivity sweep.
+All methods discard groups below three variables to permit S/I/A roles.
+
+Spot adapts E9 MI-cluster proposal scoring (persistence, contingency and
+within MI) to serial reclustering of remaining columns at floor(Nremaining/3),
+without factorization or role gates. Fusion joins these proposals using
+E12 connected components at mean cross-MI >=0.70. Fine_fused applies the
+same rule to the single MI3 partition. No truth-based node filtering.
+
+**Validation comparison.** Four rankings share the deduplicated MI and
+spot proposals and keep up to floor(N/7) groups. Cohesion uses within MI,
+blanket minimizes E20 Gaussian conditional leakage per internal variable,
+autonomy maximizes one-step self-information conditional on six external
+PCs per member, and both sums the two ordinal ranks with equal weight.
+Roles follow E20 lagged external PC correlations with floor(size/3)
+sensors and actions each. These rankings can retain overlapping candidates.
+Role assignment and validation use the same second half, with external
+labels reserved for scoring. No universal acceptance threshold is assumed.
+
+**Metrics.** Mean output count, fraction of agents with any Jaccard >=.30,
+mean one-to-one Jaccard (maximum-sum matching, unmatched agents zero),
+recall at .50 after matching, pair F1 including penalties for background
+merges, and fraction of all true agent channels recovered with correct
+matched identity and role. J_SE is the standard error of J over seeds.
+Prefixes share data. Differences are exploratory and no threshold was
+selected for deployment.
+
+```text
+world T method count coverage J recall pairF1 roleRecall J_SE
+noise 500 MI 4.0 0.35 0.118 0.1 0.361 0.085 0.018
+noise 500 direction 6.6 0.988 0.433 0.525 0.581 0.194 0.04
+noise 500 spot 8.7 1.0 0.623 0.688 0.696 0.192 0.03
+noise 500 fusion 8.7 1.0 0.623 0.688 0.696 0.192 0.03
+noise 500 MI5 3.2 0.65 0.203 0.2 0.465 0.108 0.02
+noise 500 MI3 8.0 1.0 1.0 1.0 1.0 0.246 0.0
+noise 500 direction5 7.8 1.0 0.607 0.738 0.683 0.2 0.033
+noise 500 direction3 9.8 1.0 0.703 0.912 0.723 0.181 0.034
+noise 500 fine_fused 8.0 1.0 1.0 1.0 1.0 0.246 0.0
+noise 500 cohesion 8.0 1.0 0.663 0.7 0.398 0.246 0.025
+noise 500 blanket 8.0 0.612 0.409 0.425 0.435 0.142 0.023
+noise 500 autonomy 8.0 0.988 0.65 0.688 0.349 0.246 0.019
+noise 500 both 8.0 0.688 0.44 0.425 0.336 0.167 0.024
+noise 2000 MI 3.2 0.25 0.073 0.05 0.328 0.071 0.011
+noise 2000 direction 6.7 1.0 0.471 0.538 0.607 0.158 0.033
+noise 2000 spot 8.6 0.95 0.576 0.638 0.658 0.181 0.024
+noise 2000 fusion 8.6 0.95 0.576 0.638 0.658 0.181 0.024
+noise 2000 MI5 3.1 0.662 0.18 0.238 0.463 0.108 0.019
+noise 2000 MI3 8.0 1.0 1.0 1.0 1.0 0.229 0.0
+noise 2000 direction5 8.0 1.0 0.772 0.85 0.811 0.194 0.031
+noise 2000 direction3 8.9 1.0 0.923 1.0 0.941 0.196 0.018
+noise 2000 fine_fused 8.0 1.0 1.0 1.0 1.0 0.229 0.0
+noise 2000 cohesion 8.0 0.962 0.626 0.662 0.317 0.242 0.026
+noise 2000 blanket 8.0 0.575 0.387 0.412 0.355 0.129 0.018
+noise 2000 autonomy 8.0 0.962 0.626 0.662 0.316 0.242 0.026
+noise 2000 both 8.0 0.688 0.426 0.438 0.316 0.181 0.02
+confound 500 MI 8.0 1.0 0.865 0.875 0.668 0.231 0.017
+confound 500 direction 7.4 0.95 0.423 0.438 0.553 0.2 0.031
+confound 500 spot 10.8 1.0 0.794 1.0 0.579 0.115 0.008
+confound 500 fusion 10.8 1.0 0.794 1.0 0.579 0.115 0.008
+confound 500 MI5 9.0 1.0 0.875 1.0 0.667 0.181 0.0
+confound 500 MI3 6.7 0.712 0.471 0.712 0.306 0.027 0.012
+confound 500 direction5 8.6 0.975 0.552 0.638 0.634 0.215 0.041
+confound 500 direction3 9.7 1.0 0.711 0.862 0.729 0.198 0.034
+confound 500 fine_fused 6.6 0.7 0.465 0.7 0.301 0.029 0.016
+confound 500 cohesion 8.0 0.725 0.55 0.712 0.397 0.073 0.021
+confound 500 blanket 8.0 0.762 0.714 0.738 0.584 0.173 0.031
+confound 500 autonomy 8.0 0.725 0.586 0.725 0.629 0.094 0.015
+confound 500 both 8.0 0.75 0.639 0.725 0.633 0.125 0.017
+confound 2000 MI 8.0 1.0 0.906 0.875 0.642 0.231 0.01
+confound 2000 direction 7.7 1.0 0.597 0.725 0.665 0.177 0.039
+confound 2000 spot 11.1 1.0 0.767 1.0 0.555 0.115 0.008
+confound 2000 fusion 11.1 1.0 0.767 1.0 0.555 0.115 0.008
+confound 2000 MI5 9.0 1.0 0.875 1.0 0.667 0.162 0.0
+confound 2000 MI3 6.1 0.638 0.425 0.638 0.282 0.044 0.008
+confound 2000 direction5 8.5 1.0 0.754 0.838 0.805 0.206 0.034
+confound 2000 direction3 8.8 1.0 0.925 1.0 0.942 0.217 0.019
+confound 2000 fine_fused 6.1 0.638 0.425 0.638 0.282 0.044 0.008
+confound 2000 cohesion 8.0 0.762 0.579 0.762 0.436 0.077 0.017
+confound 2000 blanket 8.0 0.7 0.671 0.688 0.541 0.15 0.013
+confound 2000 autonomy 8.0 0.712 0.512 0.712 0.523 0.052 0.012
+confound 2000 both 8.0 0.738 0.623 0.712 0.688 0.121 0.024
+redundant 500 MI 7.1 1.0 0.606 0.65 0.639 0.223 0.042
+redundant 500 direction 6.9 0.912 0.496 0.588 0.589 0.24 0.03
+redundant 500 spot 10.1 1.0 0.973 1.0 0.891 0.267 0.004
+redundant 500 fusion 10.1 1.0 0.973 1.0 0.891 0.267 0.004
+redundant 500 MI5 7.9 1.0 0.827 0.862 0.811 0.267 0.036
+redundant 500 MI3 8.0 1.0 0.996 1.0 0.996 0.26 0.004
+redundant 500 direction5 9.3 0.988 0.667 0.838 0.67 0.248 0.034
+redundant 500 direction3 11.1 1.0 0.681 0.95 0.703 0.183 0.035
+redundant 500 fine_fused 8.0 1.0 0.996 1.0 0.996 0.26 0.004
+redundant 500 cohesion 8.0 0.925 0.914 0.925 0.929 0.246 0.019
+redundant 500 blanket 8.0 0.875 0.826 0.825 0.774 0.231 0.026
+redundant 500 autonomy 8.0 0.588 0.465 0.512 0.474 0.142 0.024
+redundant 500 both 8.0 0.662 0.576 0.562 0.527 0.169 0.016
+redundant 2000 MI 7.2 1.0 0.614 0.712 0.671 0.173 0.042
+redundant 2000 direction 7.0 1.0 0.553 0.638 0.649 0.225 0.031
+redundant 2000 spot 10.4 1.0 0.981 1.0 0.903 0.227 0.005
+redundant 2000 fusion 10.4 1.0 0.981 1.0 0.903 0.227 0.005
+redundant 2000 MI5 8.7 1.0 0.907 0.975 0.887 0.206 0.02
+redundant 2000 MI3 8.0 1.0 1.0 1.0 1.0 0.221 0.0
+redundant 2000 direction5 7.8 1.0 0.802 0.888 0.811 0.235 0.039
+redundant 2000 direction3 8.9 1.0 0.904 0.975 0.918 0.188 0.024
+redundant 2000 fine_fused 8.0 1.0 1.0 1.0 1.0 0.221 0.0
+redundant 2000 cohesion 8.0 0.962 0.952 0.962 0.958 0.21 0.017
+redundant 2000 blanket 8.0 0.838 0.814 0.812 0.748 0.179 0.03
+redundant 2000 autonomy 8.0 0.638 0.446 0.5 0.509 0.15 0.018
+redundant 2000 both 8.0 0.712 0.614 0.65 0.599 0.16 0.023
+rich 500 MI 8.5 1.0 0.889 0.925 0.891 0.238 0.027
+rich 500 direction 10.2 0.988 0.633 0.788 0.657 0.204 0.023
+rich 500 spot 12.9 1.0 0.874 1.0 0.855 0.204 0.012
+rich 500 fusion 10.6 1.0 0.964 1.0 0.93 0.232 0.012
+rich 500 MI5 8.2 1.0 0.966 0.988 0.968 0.238 0.017
+rich 500 MI3 14.2 1.0 0.694 0.988 0.7 0.118 0.01
+rich 500 direction5 11.7 0.988 0.654 0.812 0.663 0.182 0.019
+rich 500 direction3 14.5 1.0 0.583 0.875 0.588 0.15 0.012
+rich 500 fine_fused 8.0 1.0 0.961 1.0 0.963 0.232 0.009
+rich 500 cohesion 12.0 0.962 0.905 0.95 0.9 0.219 0.014
+rich 500 blanket 12.0 1.0 0.948 0.988 0.903 0.238 0.008
+rich 500 autonomy 12.0 0.725 0.606 0.7 0.653 0.147 0.034
+rich 500 both 12.0 0.762 0.676 0.725 0.723 0.186 0.027
+rich 2000 MI 8.8 1.0 0.91 0.95 0.914 0.221 0.027
+rich 2000 direction 8.4 1.0 0.8 0.888 0.837 0.218 0.044
+rich 2000 spot 14.5 1.0 0.826 1.0 0.817 0.138 0.003
+rich 2000 fusion 10.9 1.0 0.978 1.0 0.947 0.194 0.006
+rich 2000 MI5 8.0 1.0 0.985 1.0 0.982 0.214 0.003
+rich 2000 MI3 15.4 1.0 0.668 1.0 0.669 0.093 0.005
+rich 2000 direction5 9.9 1.0 0.862 0.962 0.876 0.201 0.03
+rich 2000 direction3 14.1 1.0 0.657 0.988 0.672 0.149 0.011
+rich 2000 fine_fused 8.0 1.0 0.983 1.0 0.984 0.211 0.007
+rich 2000 cohesion 12.0 0.888 0.803 0.888 0.859 0.14 0.022
+rich 2000 blanket 12.0 0.925 0.87 0.912 0.877 0.187 0.032
+rich 2000 autonomy 12.0 0.55 0.397 0.55 0.468 0.062 0.018
+rich 2000 both 12.0 0.762 0.612 0.7 0.683 0.14 0.032
+complex 500 MI 7.1 1.0 0.759 0.85 0.82 0.308 0.031
+complex 500 direction 8.1 1.0 0.87 0.925 0.895 0.328 0.039
+complex 500 spot 13.9 1.0 0.734 0.975 0.732 0.232 0.026
+complex 500 fusion 10.4 0.95 0.839 0.925 0.82 0.3 0.045
+complex 500 MI5 10.1 1.0 0.903 0.988 0.916 0.301 0.013
+complex 500 MI3 13.4 1.0 0.64 0.938 0.635 0.181 0.015
+complex 500 direction5 8.4 1.0 0.97 1.0 0.975 0.347 0.014
+complex 500 direction3 13.5 1.0 0.639 0.838 0.651 0.247 0.017
+complex 500 fine_fused 8.7 0.938 0.791 0.925 0.784 0.281 0.054
+complex 500 cohesion 11.0 0.812 0.639 0.788 0.682 0.203 0.042
+complex 500 blanket 11.0 0.862 0.705 0.788 0.741 0.3 0.014
+complex 500 autonomy 11.0 0.812 0.639 0.7 0.671 0.261 0.023
+complex 500 both 11.0 0.888 0.72 0.775 0.723 0.314 0.021
+complex 2000 MI 6.4 1.0 0.686 0.725 0.748 0.317 0.025
+complex 2000 direction 7.8 1.0 0.894 0.925 0.899 0.396 0.037
+complex 2000 spot 14.6 1.0 0.661 0.888 0.655 0.178 0.028
+complex 2000 fusion 10.7 1.0 0.863 0.888 0.832 0.34 0.018
+complex 2000 MI5 10.6 1.0 0.903 1.0 0.927 0.34 0.006
+complex 2000 MI3 13.9 1.0 0.607 0.962 0.608 0.124 0.019
+complex 2000 direction5 8.0 1.0 1.0 1.0 1.0 0.418 0.0
+complex 2000 direction3 12.8 1.0 0.667 0.862 0.67 0.297 0.024
+complex 2000 fine_fused 9.0 1.0 0.862 1.0 0.856 0.306 0.013
+complex 2000 cohesion 11.0 0.838 0.612 0.775 0.643 0.186 0.031
+complex 2000 blanket 11.0 0.9 0.641 0.625 0.654 0.304 0.032
+complex 2000 autonomy 11.0 0.775 0.493 0.562 0.506 0.151 0.028
+complex 2000 both 11.0 0.838 0.527 0.475 0.574 0.244 0.035
+```

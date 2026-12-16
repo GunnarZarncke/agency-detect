@@ -299,3 +299,7 @@ Compared generalized dependency shifts, selective reuse, causal recovery and tel
 ## Frozen probe audit
 
 Added shortcut baselines, transfer challenges and zero-lag UAD clustering comparisons.
+
+## Temporal UAD comparison
+
+Added a shared five-setting comparison with decoys, sensitivity controls and separate boundary and role scores.
